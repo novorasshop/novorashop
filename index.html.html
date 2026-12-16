@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>NOVORA — Smart Shop</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="products.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+    html{font-size:16px;scroll-behavior:smooth}
+    body{background:#f5f5f7;color:#171717;padding-bottom:70px;min-height:100vh;overflow-x:hidden}
+    .topbar{background:#111827;color:#fff;text-align:center;padding:8px 12px;font-size:clamp(10px,1.2vw,13px)}
+    .topbar b{color:#ffd54a}
+    header{background:#fff;position:sticky;top:0;z-index:100;border-bottom:1px solid #eee}
+    header.hidden{display:none}
+    .header-main{height:clamp(50px,8vh,72px);display:flex;align-items:center;gap:clamp(10px,2vw,24px);padding:0 clamp(12px,3vw,5%)}
+    .menu{font-size:clamp(22px,3vw,28px);cursor:pointer;background:0;border:0;padding:5px;transition:.3s;line-height:1}
+    .menu.active{transform:rotate(90deg)}
+    .logo{font-size:clamp(18px,2.5vw,26px);font-weight:900;letter-spacing:-.5px;white-space:nowrap}
+    .logo span{color:#6c3cff}
+    .account{margin-left:auto;display:flex;align-items:center;gap:clamp(10px,2vw,22px)}
+    .header-btn{background:0;border:0;font-size:clamp(18px,2.2vw,24px);cursor:pointer;position:relative;padding:4px;line-height:1;transition:.2s}
+    .header-btn:hover{transform:scale(1.1)}
+    .cart-number,.wishlist-number{position:absolute;right:-6px;top:-6px;background:#6c3cff;color:#fff;width:clamp(16px,2vw,20px);height:clamp(16px,2vw,20px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(8px,1vw,11px);font-weight:700}
+    .wishlist-number{background:#ff4757}
+    .search-area{background:#fff;padding:clamp(6px,1vh,12px) clamp(12px,3vw,5%) clamp(8px,1.5vh,16px)}
+    .search-area.hidden{display:none}
+    .search{height:clamp(38px,5.5vh,52px);border:2px solid #dedee5;border-radius:28px;display:flex;align-items:center;background:#fafafa;overflow:hidden;max-width:800px;margin:0 auto}
+    .search-icon{padding-left:clamp(12px,2vw,18px);font-size:clamp(16px,2vw,23px);flex-shrink:0}
+    .search input{flex:1;border:0;outline:0;background:0 0;padding:0 clamp(8px,1.5vw,14px);font-size:clamp(13px,1.4vw,16px);min-width:50px}
+    .search button{height:100%;width:clamp(42px,6vw,62px);border:0;background:#6c3cff;color:#fff;font-size:clamp(16px,2vw,22px);cursor:pointer;flex-shrink:0}
+    .categories-wrapper{background:#fff;position:sticky;top:clamp(50px,8vh,72px);z-index:99;border-bottom:1px solid #eee;transition:transform .25s ease,opacity .25s ease}
+    .categories-wrapper.hidden{display:none}
+    .categories-wrapper.cat-away{transform:translateY(-100%);opacity:0;pointer-events:none}
+    .categories{padding:clamp(6px,1vh,12px) clamp(10px,2vw,5%) clamp(8px,1.5vh,14px);display:flex;gap:clamp(6px,1.5vw,14px);overflow-x:auto;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;cursor:grab;max-width:1400px;margin:0 auto;justify-content:center}
+    .categories::-webkit-scrollbar{display:none}
+    .category{flex:1 1 0;min-width:0;text-align:center;cursor:pointer;transition:.2s}
+    .category:hover{transform:scale(1.05)}
+    .category-icon{width:clamp(40px,7vw,70px);height:clamp(40px,7vw,70px);margin:0 auto;border-radius:clamp(12px,2vw,20px);background:#f0ecff;display:flex;justify-content:center;align-items:center;font-size:clamp(18px,3vw,32px);border:1px solid #e4ddff;transition:.2s}
+    .category p{font-size:clamp(9px,1.2vw,13px);margin-top:clamp(3px,.5vh,8px);font-weight:600;white-space:nowrap}
+    .category.active .category-icon{background:#6c3cff;color:#fff;border-color:#6c3cff}
+    .category.active p{color:#6c3cff}
+    @media(min-width:640px){
+      .categories{gap:16px;padding-top:12px;padding-bottom:12px}
+      .category{max-width:300px;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px;border-radius:18px;background:#f7f5ff;border:1px solid #e4ddff}
+      .category-icon{width:44px;height:44px;margin:0;border-radius:14px;font-size:22px;background:#fff;flex-shrink:0}
+      .category p{margin:0;font-size:15px}
+      .category.active{background:#6c3cff;border-color:#6c3cff;box-shadow:0 6px 16px rgba(108,60,255,.3)}
+      .category.active .category-icon{background:rgba(255,255,255,.22);border-color:transparent}
+      .category.active p{color:#fff}
+    }
+    main{max-width:1400px;margin:0 auto;padding:clamp(12px,2vh,30px) clamp(12px,3vw,5%) clamp(80px,10vh,120px)}
+    .hero{min-height:clamp(150px,30vh,320px);border-radius:clamp(14px,2vw,28px);background:linear-gradient(120deg,#18122e,#6c3cff);color:#fff;padding:clamp(16px,3vw,40px);display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative}
+    .hero:after{content:"";position:absolute;width:clamp(120px,25vw,300px);height:clamp(120px,25vw,300px);border-radius:50%;right:clamp(-40px,-5vw,-80px);top:clamp(-40px,-8vh,-100px);background:rgba(255,255,255,.08)}
+    .hero-text{max-width:clamp(280px,70vw,600px);z-index:2;position:relative}
+    .offer{display:inline-block;background:#ffdb4d;color:#171717;padding:clamp(4px,.5vh,8px) clamp(8px,1.5vw,16px);border-radius:20px;font-size:clamp(9px,1vw,13px);font-weight:700;margin-bottom:clamp(6px,1vh,14px)}
+    .hero h1{font-size:clamp(20px,4vw,42px);line-height:1.08}
+    .hero h1 span{color:#ffdb4d}
+    .hero p{margin-top:clamp(6px,1vh,14px);color:#ddd7f5;font-size:clamp(11px,1.2vw,16px)}
+    .hero button{margin-top:clamp(10px,1.5vh,24px);border:0;background:#fff;color:#4c27bf;padding:clamp(8px,1.2vh,14px) clamp(16px,2.5vw,28px);border-radius:25px;font-weight:700;cursor:pointer;font-size:clamp(12px,1.2vw,16px)}
+    .hero-product{font-size:clamp(40px,10vw,120px);z-index:2;flex-shrink:0;margin-left:10px}
+    .section-head{margin:clamp(20px,4vh,40px) 0 clamp(12px,2vh,20px);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+    .section-head h2{font-size:clamp(17px,2.2vw,26px)}
+    .section-head p{color:#6c3cff;font-size:clamp(11px,1.2vw,15px);cursor:pointer;font-weight:700}
+    .products{display:grid;gap:clamp(8px,1.5vw,16px);grid-template-columns:repeat(4,minmax(0,1fr))}
+    @media (max-width:900px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media (max-width:620px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .product{background:#fff;border:1px solid #e8e8eb;border-radius:clamp(12px,1.5vw,20px);overflow:hidden;transition:.2s;position:relative;cursor:pointer}
+    .product:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.09)}
+    .product-img{height:clamp(120px,20vw,220px);background:#f5f5f7;display:flex;justify-content:center;align-items:center;position:relative;overflow:hidden}
+    .product-img img{width:100%;height:100%;object-fit:contain;background:#f5f5f7}
+    .wishlist-btn{position:absolute;right:clamp(6px,1vw,12px);top:clamp(6px,1vw,12px);width:clamp(28px,4vw,38px);height:clamp(28px,4vw,38px);border:0;border-radius:50%;background:#fff;box-shadow:0 3px 10px #0001;font-size:clamp(14px,1.8vw,20px);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;z-index:2}
+    .wishlist-btn.liked{color:#ff4757}
+    .discount{position:absolute;left:clamp(6px,1vw,12px);top:clamp(6px,1vw,12px);background:#e8fff1;color:#098443;padding:clamp(3px,.4vh,6px) clamp(6px,.8vw,10px);border-radius:clamp(5px,.8vw,8px);font-size:clamp(8px,.9vw,12px);font-weight:700;z-index:2}
+    .product-info{padding:clamp(8px,1.2vw,16px)}
+    .category-name{color:#777;font-size:clamp(8px,.9vw,12px);text-transform:uppercase;font-weight:700;letter-spacing:.5px}
+    .product h3{font-size:clamp(12px,1.2vw,16px);margin-top:clamp(3px,.5vh,8px);line-height:1.3;min-height:clamp(24px,3.5vh,42px)}
+    .rating{margin:clamp(4px,.5vh,10px) 0;font-size:clamp(10px,1vw,13px);color:#f29b00}
+    .rating span{color:#777}
+    .price{font-size:clamp(14px,1.6vw,20px);font-weight:700}
+    .old-price{color:#999;text-decoration:line-through;font-size:clamp(9px,.9vw,13px);margin-left:4px}
+    .product-buttons{display:grid;grid-template-columns:1fr 1fr;gap:clamp(4px,.5vw,8px);margin-top:clamp(6px,1vh,14px)}
+    .product-buttons button{height:clamp(28px,4vh,40px);border-radius:clamp(14px,2vw,22px);font-size:clamp(9px,.9vw,13px);font-weight:700;cursor:pointer;border:0;padding:0 4px;transition:.2s}
+    .add{border:1px solid #6c3cff!important;color:#6c3cff;background:#fff}
+    .buy{color:#fff;background:#6c3cff}
+    .product-buttons .gamecheck-btn{grid-column:1/-1;background:#f0ecff;color:#6c3cff;border:1px solid #e4ddff}
+    .gs-contact{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:clamp(4px,.5vw,8px)}
+    .gs-contact button{border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;height:clamp(28px,4vh,40px);border-radius:clamp(14px,2vw,22px);font-size:clamp(9px,.9vw,13px);font-weight:700;color:#fff}
+    .gs-contact .gs-call,.gs-contact-detail .gs-call{background:#1976d2}
+    .gs-contact .gs-wa,.gs-contact-detail .gs-wa{background:#25d366}
+    .why{background:#fff;border-radius:clamp(14px,2vw,24px);padding:clamp(14px,2vw,28px);margin-top:clamp(24px,4vh,48px);display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border:1px solid #eee;gap:10px}
+    .why-box{text-align:center;padding:clamp(6px,1vh,14px);border-right:1px solid #eee}
+    .why-box:last-child{border:0}
+    .why-box b{display:block;font-size:clamp(11px,1vw,15px);margin-top:clamp(4px,.5vh,8px)}
+    .why-box span{font-size:clamp(18px,2.5vw,28px)}
+    .toast{position:fixed;left:50%;bottom:clamp(70px,10vh,100px);transform:translateX(-50%) translateY(20px);background:#171717;color:#fff;padding:clamp(10px,1.5vh,16px) clamp(16px,3vw,28px);border-radius:30px;font-size:clamp(12px,1.2vw,15px);opacity:0;pointer-events:none;transition:.3s;z-index:10100;max-width:90vw;text-align:center}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;height:clamp(55px,8vh,70px);background:#fff;border-top:1px solid #ddd;display:flex;justify-content:space-around;align-items:center;z-index:300;box-shadow:0 -4px 15px #0000000d;padding:0 4px}
+    .bottom-nav button{border:0;background:0;color:#777;font-size:clamp(9px,.9vw,12px);cursor:pointer;padding:clamp(4px,.5vh,10px) clamp(8px,1.5vw,18px);border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px}
+    .bottom-nav button b{font-size:clamp(18px,2.5vw,26px);font-weight:400;line-height:1.2}
+    .bottom-nav .active{color:#6c3cff}
+    .drawer-overlay,.side-menu-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:800;opacity:0;pointer-events:none;transition:.3s}
+    .drawer-overlay.active,.side-menu-overlay.active{opacity:1;pointer-events:all}
+    .drawer{position:fixed;bottom:-100vh;left:0;right:0;height:75vh;max-height:600px;background:#fff;z-index:1000;transition:.4s cubic-bezier(.4,0,.2,1);box-shadow:0 -4px 30px rgba(0,0,0,.15);display:flex;flex-direction:column;overflow:hidden;border-radius:20px 20px 0 0}
+    .drawer.open{bottom:0}
+    .drawer-handle{width:40px;height:4px;background:#ccc;border-radius:10px;margin:10px auto 4px;flex-shrink:0}
+    .drawer-header{padding:12px 20px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;background:#fff}
+    .drawer-close,.side-menu-close{font-size:26px;background:0;border:0;cursor:pointer;padding:4px 8px;color:#333}
+    .drawer-body{flex:1;overflow-y:auto;padding:14px 18px}
+    .drawer-empty{text-align:center;padding:40px 10px}
+    .drawer-empty span{font-size:52px;display:block}
+    .drawer-empty button{margin-top:14px;padding:12px 32px;background:#6c3cff;color:#fff;border:0;border-radius:25px;cursor:pointer;font-weight:700}
+    .drawer-products{display:flex;flex-direction:column;gap:10px}
+    .drawer-product{display:flex;gap:12px;background:#f7f7f8;border-radius:14px;padding:12px;align-items:center;border:1px solid transparent}
+    .drawer-product-img{width:64px;height:64px;border-radius:12px;background:#e8e8eb;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+    .drawer-product-img img{width:100%;height:100%;object-fit:contain}
+    .drawer-product-info{flex:1;min-width:0}
+    .drawer-product-remove{background:0;border:0;font-size:20px;cursor:pointer;color:#999}
+    .side-menu{position:fixed;top:0;left:-320px;width:clamp(260px,40vw,340px);height:100%;background:#fff;z-index:1000;transition:.3s;box-shadow:4px 0 30px rgba(0,0,0,.15);overflow-y:auto;padding:16px 0}
+    .side-menu.open{left:0}
+    .side-menu-header{padding:0 22px 16px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+    .side-menu-item{display:flex;align-items:center;gap:14px;padding:13px 22px;font-size:16px;color:#333;cursor:pointer;border:0;background:0;width:100%;text-align:left}
+    .side-menu-item:hover{background:#f0ecff}
+    .side-menu-item .badge{margin-left:auto;background:#6c3cff;color:#fff;padding:1px 10px;border-radius:12px;font-size:12px}
+    .side-menu-divider{height:1px;background:#eee;margin:6px 22px}
+    .side-menu-footer{padding:16px 22px 0;border-top:1px solid #eee;margin-top:16px;font-size:12px;color:#999}
+    .page-content{max-width:1400px;margin:16px auto;padding:0 clamp(12px,3vw,5%);min-height:400px}
+    .page-content h1{color:#6c3cff;margin-bottom:18px;font-size:clamp(22px,3vw,34px)}
+    .page-content .card{background:#fff;padding:clamp(16px,3vw,32px);border-radius:20px;border:1px solid #eee;margin-bottom:18px}
+    .simple-page{padding-top:16px}
+    #searchHistoryContainer{background:#fff;padding:8px 16px;border-bottom:1px solid #eee;max-width:800px;margin:0 auto}
+    #searchHistoryContainer .history-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;color:#555}
+    #searchHistoryContainer .history-header button{background:0;border:0;color:#999;cursor:pointer}
+    #searchHistoryList{display:flex;flex-wrap:wrap;gap:6px}
+    #searchHistoryList .history-item{background:#f0ecff;padding:4px 12px;border-radius:20px;font-size:13px;cursor:pointer;color:#6c3cff;border:1px solid #d4ccff}
+    .detail-overlay,.review-overlay,.payment-overlay,.order-detail-overlay{position:fixed;inset:0;background:#f5f5f7;z-index:2000;overflow-y:auto;display:none;padding-bottom:80px}
+    .review-overlay{z-index:4000}.payment-overlay{z-index:5000}.order-detail-overlay{z-index:6000}
+    .detail-overlay.active,.review-overlay.active,.payment-overlay.active,.order-detail-overlay.active{display:block}
+    .detail-container,.review-container,.payment-container,.order-detail-container{max-width:650px;margin:0 auto;background:#fff;padding:0 0 24px;min-height:100vh}
+    .detail-header,.review-header,.payment-header,.order-detail-header{background:#fff;position:sticky;top:0;z-index:10;border-bottom:1px solid #eee;padding:12px 16px;display:flex;align-items:center;gap:12px}
+    .back-btn{background:0;border:0;font-size:24px;cursor:pointer;padding:4px 8px}
+    .gallery-slider{position:relative;width:100%;aspect-ratio:1/1;background:#f5f5f7;overflow:hidden}
+    .slider-container{display:flex;width:100%;height:100%;transition:transform .4s ease}
+    .slider-container img{min-width:100%;height:100%;object-fit:contain;flex-shrink:0}
+    .slider-btn{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.9);border:0;font-size:22px;cursor:pointer;z-index:5}
+    .slider-btn.prev{left:10px}.slider-btn.next{right:10px}
+    .slider-dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:5}
+    .slider-dots .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.6);cursor:pointer}
+    .slider-dots .dot.active{background:#6c3cff;width:22px;border-radius:4px}
+    .thumbnail-strip{display:flex;gap:8px;padding:8px 12px;overflow-x:auto;background:#fff;border-bottom:1px solid #eee}
+    .thumbnail-strip img{width:56px;height:56px;object-fit:contain;border-radius:8px;border:2px solid transparent;cursor:pointer}
+    .thumbnail-strip img.active{border-color:#6c3cff}
+    .detail-info{padding:14px 16px 0}
+    .brand-badge{display:inline-block;background:#f0ecff;color:#6c3cff;font-weight:700;font-size:11px;padding:3px 14px;border-radius:30px}
+    .detail-title{font-size:22px;font-weight:800;margin:6px 0 2px}
+    .detail-sub{color:#6c3cff;font-weight:600;font-size:14px}
+    .detail-price{display:flex;align-items:baseline;gap:10px;margin:8px 0}
+    .detail-price .current{font-size:26px;font-weight:800}
+    .detail-price .old{font-size:16px;color:#999;text-decoration:line-through}
+    .detail-price .off{background:#fce8e8;color:#d32f2f;font-weight:700;font-size:13px;padding:2px 10px;border-radius:20px}
+    .detail-desc{margin:12px 0 18px;padding:14px;background:#f7f5ff;border:1px solid #e6e2ff;border-radius:14px}
+    .detail-desc h4{font-size:14px;color:#5a2fd6;margin-bottom:6px}
+    .detail-desc p{font-size:14px;line-height:1.6;color:#444;white-space:pre-line}
+    .detail-actions{display:flex;gap:10px;margin:12px 0}
+    .detail-actions button{flex:1;padding:13px 0;border:0;border-radius:30px;font-weight:700;font-size:15px;cursor:pointer}
+    .detail-actions .buy{background:#6c3cff;color:#fff}
+    .detail-actions .wish,.detail-actions .add-d{background:#fff;border:1px solid #6c3cff!important;color:#6c3cff}
+    .detail-actions .chk-d{background:#f0ecff;color:#6c3cff;border:1px solid #e4ddff!important}
+    .gs-contact-detail{display:none;gap:10px;margin:10px 0}
+    .gs-contact-detail button{border:0;cursor:pointer;flex:1;padding:12px;border-radius:12px;font-weight:700;font-size:14px;color:#fff}
+    .detail-share-btn{width:100%;padding:12px;border:1px solid #e6e2ff;border-radius:16px;background:#f7f5ff;color:#5a2fd6;font-size:14px;font-weight:700;cursor:pointer}
+    .related-section{padding:16px}
+    .related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+    .related-item{background:#f7f7f8;border-radius:12px;padding:10px;text-align:center;cursor:pointer}
+    .related-item img{width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:8px}
+    .related-item .r-name{font-size:12px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .related-item .r-price{font-size:13px;font-weight:700;color:#6c3cff}
+    .address-overlay,.login-overlay,.qrpay-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:3000;display:none;justify-content:center;align-items:center;padding:16px;backdrop-filter:blur(4px)}
+    .login-overlay{z-index:7000}.qrpay-overlay{z-index:6000}
+    .address-overlay.active,.login-overlay.active,.qrpay-overlay.active{display:flex}
+    .address-modal,.login-modal,.qrpay-modal{background:#fff;border-radius:24px;max-width:440px;width:100%;max-height:90vh;overflow-y:auto;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+    .modal-header,.qrpay-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .modal-close,.qrpay-close{background:#f3f4f6;border:0;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer}
+    .form-group{margin-bottom:14px}
+    .form-group label{display:block;font-size:13px;font-weight:700;color:#444;margin-bottom:4px}
+    .form-group input,.form-group select{width:100%;padding:11px 14px;border:1.5px solid #e5e7eb;border-radius:12px;font-size:14.5px;background:#fff}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .submit-btn,.continue-btn,.place-btn,.qrpay-submit{width:100%;padding:14px;background:#6c3cff;color:#fff;border:0;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer}
+    .auth-toggle{display:flex;background:#f3f4f6;border-radius:12px;padding:4px;gap:4px;margin-bottom:18px}
+    .auth-toggle button{flex:1;padding:10px;border:0;background:0;font-weight:700;color:#6b7280;border-radius:9px;cursor:pointer}
+    .auth-toggle button.active{background:#fff;color:#6c3cff;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+    .auth-form{display:none}.auth-form.active{display:block}
+    .switch-link{text-align:center;margin-top:14px;font-size:13px;color:#666}
+    .switch-link span{color:#6c3cff;font-weight:700;cursor:pointer}
+    .gamereq-overlay{position:fixed;inset:0;background:#f5f5f7;z-index:5000;display:none;flex-direction:column}
+    .gamereq-overlay.active{display:flex}
+    .gamereq-head{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#fff;border-bottom:1px solid #eee}
+    .gamereq-overlay iframe{flex:1;width:100%;border:0}
+    .gamereq-foot{padding:12px 16px;background:#fff;border-top:1px solid #eee}
+    .gamereq-overlay.checker-only .gamereq-foot{display:none}
+    .qrpay-qrbox{border:2px solid #e8e4ff;border-radius:18px;padding:12px;text-align:center;margin:10px 0}
+    .qrpay-qrbox img{max-width:100%;max-height:280px;border-radius:12px}
+    .qrpay-file{display:flex;align-items:center;gap:10px;border:2px dashed #cfc4ff;background:#faf8ff;border-radius:12px;padding:10px;cursor:pointer;margin-bottom:10px}
+    .qrpay-file-btn{background:#6c3cff;color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px}
+    .qrpay-input{width:100%;padding:12px;border:2px solid #e8e8eb;border-radius:12px;font-size:16px}
+    .review-body,.payment-body,.order-detail-body{padding:16px}
+    .review-offer-banner,.payment-offer-banner{background:#f0ecff;border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;justify-content:space-between;border:1px solid #d4ccff}
+    .review-product-card,.order-product-card{display:flex;gap:14px;background:#fafafc;border-radius:16px;padding:14px;border:1px solid #eee;margin-bottom:14px}
+    .review-product-card .img,.order-product-card .img{width:72px;height:72px;border-radius:12px;background:#e8e8eb;overflow:hidden;display:flex;align-items:center;justify-content:center}
+    .review-product-card .img img,.order-product-card .img img{width:100%;height:100%;object-fit:contain}
+    .payment-method-card{background:#fafafc;border-radius:16px;border:2px solid #e8e8eb;padding:14px;margin-bottom:12px;cursor:pointer}
+    .payment-method-card.active{border-color:#6c3cff;background:#f0ecff}
+    .payment-method-card .method-row{display:flex;justify-content:space-between;font-weight:700}
+    .payment-price-details .row,.review-price-details .row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
+    .payment-price-details .row.total,.review-price-details .row.total{font-weight:800;font-size:17px;border-top:1px solid #eee;padding-top:10px}
+    .order-meta{padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
+    .order-status-badge{margin-left:auto;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;background:#fff3cd;color:#856404}
+    .nf{margin-top:24px;background:linear-gradient(160deg,#150d2e 0%,#2a1566 55%,#3b1d99 100%);color:#fff;padding:32px 16px 0}
+    .nf-inner{max-width:1200px;margin:0 auto;text-align:center}
+    .nf-brand b{font-size:32px;font-weight:900}.nf-brand span{color:#b79cff}
+    .nf-links{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:16px 0}
+    .nf-links button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;padding:7px 14px;border-radius:20px;cursor:pointer;font-size:13px;font-weight:600}
+    .nf-bottom{background:#0a0618;margin:20px -16px 0;padding:14px 16px 85px;font-size:13px;color:#d8ccff;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  </style>
+</head>
+<body>
+  <div class="topbar">⚡ <b>NEW USER OFFER</b> — Get extra ₹100 OFF on your first order</div>
+
+  <div class="side-menu-overlay" id="sideMenuOverlay" onclick="closeMenu()"></div>
+  <div class="side-menu" id="sideMenu">
+    <div class="side-menu-header">
+      <div class="logo">NOV<span>ORA</span></div>
+      <button class="side-menu-close" onclick="closeMenu()">✕</button>
+    </div>
+    <div class="side-menu-items">
+      <button class="side-menu-item" onclick="closeMenu(); navigateTo('home')"><span>🏠</span> Home</button>
+      <button class="side-menu-item" onclick="closeMenu(); navigateTo('orders')"><span>📦</span> Orders<span class="badge" id="sideOrderCount">0</span></button>
+      <button class="side-menu-item" onclick="closeMenu(); navigateTo('account')"><span>👤</span> Account</button>
+      <button class="side-menu-item" onclick="closeMenu(); openSellModal()"><span>➕</span> Add Product</button>
+      <button class="side-menu-item" onclick="closeMenu(); openDrawer('wishlist')"><span>❤️</span> Wishlist<span class="badge" id="sideWishlistCount">0</span></button>
+      <button class="side-menu-item" onclick="closeMenu(); openDrawer('cart')"><span>🛒</span> Cart<span class="badge" id="sideCartCount">0</span></button>
+      <button class="side-menu-item" onclick="closeMenu(); navigateTo('deals')"><span>🔥</span> Deals</button>
+      <div class="side-menu-divider"></div>
+      <button class="side-menu-item" onclick="closeMenu(); navigateTo('contact')"><span>📞</span> Contact Us</button>
+      <button class="side-menu-item" onclick="closeMenu(); navigateTo('about')"><span>ℹ️</span> About Us</button>
+    </div>
+    <div class="side-menu-footer"><p>NOVORA — Smart Shopping</p></div>
+  </div>
+
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+  <div class="drawer" id="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-header">
+      <h2 id="drawerTitle">❤️ Wishlist <span>(0)</span></h2>
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </div>
+
+  <header id="mainHeader">
+    <div class="header-main">
+      <button class="menu" id="menuBtn" onclick="toggleMenu()">☰</button>
+      <div class="logo" onclick="navigateTo('home')" style="cursor:pointer">NOV<span>ORA</span></div>
+      <div class="account">
+        <button class="header-btn" onclick="openSellModal()" title="Add Product" style="font-size:20px;">➕</button>
+        <button class="header-btn" onclick="openDrawer('wishlist')">♡<span class="wishlist-number" id="headerWishlistCount">0</span></button>
+        <button class="header-btn" onclick="openDrawer('cart')">🛒<span class="cart-number" id="headerCartCount">0</span></button>
+      </div>
+    </div>
+    <div class="search-area" id="searchArea">
+      <div class="search">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="text" placeholder="Search products..." autocomplete="off">
+        <button onclick="searchProducts()">🔍</button>
+      </div>
+    </div>
+    <div id="searchHistoryContainer" style="display:none;">
+      <div class="history-header">
+        <span>🕐 Recent Searches</span>
+        <button onclick="clearSearchHistory()">Clear All</button>
+      </div>
+      <div id="searchHistoryList"></div>
+    </div>
+  </header>
+
+  <div class="categories-wrapper" id="categoriesWrapper">
+    <div class="categories" id="categoriesSection">
+      <div class="category active" onclick="showAllProducts()"><div class="category-icon">🛍️</div><p>All</p></div>
+      <div class="category" onclick="selectCategory('Girls Service')"><div class="category-icon">👧</div><p>Girls Service</p></div>
+      <div class="category" onclick="selectCategory('Toys')"><div class="category-icon">🧱</div><p>Toys</p></div>
+      <div class="category" onclick="selectCategory('Games')"><div class="category-icon">🎮</div><p>Games</p></div>
+    </div>
+  </div>
+
+  <div id="pageContent"></div>
+
+  <!-- PC Requirement Checker Modal -->
+  <div class="gamereq-overlay" id="gameReqOverlay">
+    <div class="gamereq-head">
+      <button class="back-btn" onclick="closeGameReq()">←</button>
+      <span style="font-size:19px;font-weight:800;">🎮 Check Your PC</span>
+    </div>
+    <iframe id="gameReqFrame" title="PC requirement checker"></iframe>
+    <div class="gamereq-foot"><button class="continue-btn" id="gameReqContinueBtn" onclick="gameReqContinue()">Continue to Payment</button></div>
+  </div>
+
+  <!-- Games Personal UPI QR Payment -->
+  <div class="qrpay-overlay" id="qrPayOverlay">
+    <div class="qrpay-modal">
+      <div class="qrpay-head">
+        <h2>Pay via Personal UPI QR</h2>
+        <button class="qrpay-close" onclick="closeQrPay()">✕</button>
+      </div>
+      <p style="font-size:13.5px;color:#555;text-align:center;">Scan QR and pay exactly <b id="qrPayAmount">₹0</b>. Upload screenshot &amp; exact <b>12-digit UTR number</b>.</p>
+      <div class="qrpay-qrbox" id="qrPayQrBox">Loading QR...</div>
+      <label style="display:block;font-weight:700;font-size:13px;margin:10px 0 5px;">1. Upload Payment Screenshot (Required)</label>
+      <label class="qrpay-file">
+        <input type="file" id="qrPayFile" accept="image/*" hidden onchange="qrPayPick(this)">
+        <span class="qrpay-file-btn">Choose File</span>
+        <span id="qrPayFileName" style="font-size:13px;color:#666;">No file chosen</span>
+      </label>
+      <div id="qrPayPreview" style="display:none;text-align:center;margin-bottom:10px;"><img id="qrPayPreviewImg" style="max-height:140px;border-radius:10px;"></div>
+      <label style="display:block;font-weight:700;font-size:13px;margin:10px 0 5px;">2. Exact 12-Digit UPI UTR Number</label>
+      <input class="qrpay-input" id="qrPayUtr" type="text" maxlength="12" placeholder="e.g. 434512345678" oninput="this.value=this.value.replace(/\D/g,'')">
+      <button class="qrpay-submit" id="qrPaySubmitBtn" style="margin-top:14px;" onclick="submitQrPay()">Submit Payment Proof</button>
+    </div>
+  </div>
+
+  <!-- Address Modal -->
+  <div class="address-overlay" id="addressOverlay">
+    <div class="address-modal">
+      <div class="modal-header"><h2>📍 Delivery Address</h2><button class="modal-close" onclick="closeAddressForm()">✕</button></div>
+      <form id="addressForm" onsubmit="submitAddress(event)">
+        <div class="form-group"><label>Full Name *</label><input type="text" id="addrName" required></div>
+        <div class="form-group"><label>House no. / Building *</label><input type="text" id="addrHouse" required></div>
+        <div class="form-group"><label>Road / Area *</label><input type="text" id="addrArea" required></div>
+        <div class="form-row">
+          <div class="form-group"><label>City *</label><input type="text" id="addrCity" required></div>
+          <div class="form-group"><label>State *</label><input type="text" id="addrState" required><select id="addrStateGS" style="display:none" onchange="document.getElementById('addrState').value=this.value"></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Pincode *</label><input type="text" id="addrPincode" required></div>
+          <div class="form-group"><label>Phone Number *</label><input type="tel" id="addrPhone" maxlength="10" required oninput="this.value=this.value.replace(/\D/g,'')"></div>
+        </div>
+        <button type="submit" class="submit-btn">🚚 Continue to Payment</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Review Overlay -->
+  <div class="review-overlay" id="reviewOverlay">
+    <div class="review-container">
+      <div class="review-header"><button class="back-btn" onclick="closeReview()">←</button><span style="font-weight:800;font-size:19px;">REVIEW YOUR ORDER</span></div>
+      <div class="review-body">
+        <div class="review-offer-banner"><span>🎯 <strong id="offerAmount">₹0 OFF</strong></span><span id="offerDiscount" style="color:#6c3cff;font-weight:800;">-₹0</span></div>
+        <div class="review-product-card">
+          <div class="img" id="reviewProductImg"></div>
+          <div>
+            <div style="font-weight:700;font-size:15px;" id="reviewProductName">Product</div>
+            <div style="margin-top:4px;"><strong id="reviewProductPrice" style="font-size:18px;">₹0</strong> <s id="reviewProductOld" style="color:#999;font-size:13px;">₹0</s></div>
+          </div>
+        </div>
+        <div style="padding:12px 0;border-bottom:1px solid #eee;">
+          <strong>📦 Delivery Address</strong>
+          <div id="reviewAddress" style="font-size:13.5px;color:#555;margin-top:6px;"></div>
+          <span style="color:#6c3cff;font-weight:700;font-size:13px;cursor:pointer;" onclick="closeReview();openAddressForm()">[Change]</span>
+        </div>
+        <button class="continue-btn" style="margin-top:18px;" onclick="closeReview();openPayment()">Continue to Payment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Overlay -->
+  <div class="payment-overlay" id="paymentOverlay">
+    <div class="payment-container">
+      <div class="payment-header">
+        <button class="back-btn" onclick="closePayment()">←</button>
+        <span style="font-weight:800;font-size:19px;">PAYMENT METHOD</span>
+      </div>
+      <div class="payment-body">
+        <div class="payment-method-card active" id="codCard" onclick="selectPayment('cod')">
+          <div class="method-row"><span id="codMethodName">💵 Cash on Delivery</span><span id="codPrice">₹25</span></div>
+          <div style="font-size:13px;color:#555;margin-top:4px;">Pay delivery charge from Wallet now, balance on delivery</div>
+        </div>
+        <div class="payment-method-card" id="onlineCard" onclick="selectPayment('online')">
+          <div class="method-row"><span>💳 Pay Online (Wallet)</span><span id="onlinePrice">₹0</span></div>
+          <div style="font-size:13px;color:#1b8c4a;font-weight:600;margin-top:4px;">Instant ₹30 Discount applied!</div>
+        </div>
+        <div class="payment-price-details">
+          <div class="row"><span>Product Price</span><span id="paymentPriceOriginal">₹0</span></div>
+          <div class="row"><span>Discount</span><span id="paymentPriceDiscount" style="color:#1b8c4a;">-₹0</span></div>
+          <div class="row" id="paymentDeliveryRow"><span>Delivery Charge</span><span id="paymentDeliveryCharge">+₹25</span></div>
+          <div class="row total"><span>Payable Now</span><span id="paymentPriceTotal">₹0</span></div>
+        </div>
+        <button class="place-btn" id="placeOrderBtn" onclick="placeOrderFinal()">💳 Place Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Detail Overlay -->
+  <div class="order-detail-overlay" id="orderDetailOverlay">
+    <div class="order-detail-container">
+      <div class="order-detail-header">
+        <button class="back-btn" onclick="closeOrderDetail()">←</button>
+        <span style="font-weight:800;font-size:19px;">ORDER DETAILS</span>
+        <span class="order-status-badge" id="orderStatusBadge">Pending</span>
+      </div>
+      <div class="order-detail-body" id="orderDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- Login / Sign Up Modal -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-modal">
+      <div class="modal-header">
+        <h2>Account Access</h2>
+        <button class="modal-close" onclick="closeLoginModal()">✕</button>
+      </div>
+      <div class="auth-toggle">
+        <button class="active" id="loginTabBtn" onclick="switchLoginTab('login')">Login</button>
+        <button id="signupTabBtn" onclick="switchLoginTab('signup')">Sign Up</button>
+      </div>
+      <div class="auth-form active" id="loginFormModal">
+        <form onsubmit="handleLoginModal(event)">
+          <div class="form-group"><label>Email or Phone</label><input type="text" id="loginEmailPhoneModal" required></div>
+          <div class="form-group"><label>Password</label><input type="password" id="loginPasswordModal" required></div>
+          <button type="submit" class="submit-btn">Login</button>
+        </form>
+      </div>
+      <div class="auth-form" id="signupFormModal">
+        <form onsubmit="handleSignupModal(event)">
+          <div class="form-group"><label>Full Name</label><input type="text" id="signupNameModal" required></div>
+          <div class="form-group"><label>Email</label><input type="email" id="signupEmailModal" required></div>
+          <div class="form-row">
+            <div class="form-group"><label>Phone (10 digits)</label><input type="tel" id="signupPhoneModal" maxlength="10" required oninput="this.value=this.value.replace(/\D/g,'')"></div>
+            <div class="form-group"><label>Currency</label>
+              <select id="signupCurrencyModal">
+                <option value="INR" selected>INR ₹</option><option value="USD">USD $</option><option value="AED">AED</option><option value="GBP">GBP £</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>State</label>
+            <select id="signupStateModal" required>
+              <option value="">Select State</option>
+              <option>Andhra Pradesh</option><option>Assam</option><option>Bihar</option><option>Chhattisgarh</option><option>Delhi</option><option>Goa</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Password (min 6 chars)</label><input type="password" id="signupPasswordModal" minlength="6" required></div>
+          <button type="submit" class="submit-btn">Create Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Detail Overlay -->
+  <div class="detail-overlay" id="detailOverlay">
+    <div class="detail-container">
+      <div class="detail-header">
+        <button class="back-btn" onclick="closeDetail()">←</button>
+        <div class="logo">NOV<span>ORA</span></div>
+        <div class="account">
+          <button class="header-btn" onclick="toggleWishlistDetail()">♡</button>
+          <button class="header-btn" onclick="addToCart(currentDetailId)">🛒</button>
+        </div>
+      </div>
+      <div class="gallery-slider">
+        <div class="slider-container" id="sliderContainer"></div>
+        <button class="slider-btn prev" onclick="slideGallery(-1)">‹</button>
+        <button class="slider-btn next" onclick="slideGallery(1)">›</button>
+        <div class="slider-dots" id="sliderDots"></div>
+      </div>
+      <div class="thumbnail-strip" id="thumbnailStrip"></div>
+      <div class="detail-info">
+        <span class="brand-badge">★ BEST PICK</span>
+        <div class="detail-title" id="dName">Product Name</div>
+        <div class="detail-sub" id="dSub">Category</div>
+        <div class="detail-price">
+          <span class="current" id="dPrice">₹0</span>
+          <span class="old" id="dOld">₹0</span>
+          <span class="off" id="dOff">0% off</span>
+        </div>
+        <div class="detail-desc" id="dDescWrap">
+          <h4>📝 About this product</h4>
+          <p id="dDesc"></p>
+        </div>
+        <div class="detail-actions">
+          <button class="buy" onclick="buyNowDetail()">Buy Now</button>
+          <button class="wish" onclick="toggleWishlistDetail()">♡</button>
+        </div>
+        <div class="detail-actions" id="dGameActions" style="display:none;">
+          <button class="add-d" onclick="addToCart(currentDetailId)">🛒 Add to Cart</button>
+          <button class="chk-d" id="dGameCheckBtn" onclick="openGameChecker(currentDetailId)">🖥️ Game Checker</button>
+        </div>
+        <div class="gs-contact-detail" id="dGirlsContact">
+          <button class="gs-call" onclick="openGirlsContact('call', currentDetailId)">📞 Call</button>
+          <button class="gs-wa" onclick="openGirlsContact('wa', currentDetailId)">💬 WhatsApp</button>
+        </div>
+        <button class="detail-share-btn" onclick="shareCurrentProduct()">🔗 Share Product</button>
+      </div>
+      <div class="related-section">
+        <h4>🔗 Similar Products</h4>
+        <div class="related-grid" id="dSimilar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="active" onclick="navigateTo('home')" data-page="home"><b>⌂</b>Home</button>
+    <button onclick="navigateTo('orders')" data-page="orders"><b>▣</b>Orders</button>
+    <button onclick="navigateTo('account')" data-page="account"><b>♙</b>Account</button>
+  </nav>
+
+  <div class="toast" id="toast">Done</div>
+
+  <script>
+    // =========================================================================
+    // REPLACE WITH YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL
+    // =========================================================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3hBLSOW5rif3vvGZoYAJRjYjUNqsnKMwbq5mDm9rz5OztMeV9a-Rob0SpUqVdCmgXeg/exec";
+
+    const currencySymbols = { INR: "₹", USD: "$", PKR: "Rs", GBP: "£", CAD: "C$", AUD: "A$", EUR: "€", AED: "د.إ", SGD: "S$" };
+    const exchangeRates = { INR: 1, USD: 0.011, PKR: 3.1, GBP: 0.0085, CAD: 0.015, AUD: 0.016, EUR: 0.01, AED: 0.04, SGD: 0.014 };
+
+    function convertPrice(inr, cur) {
+      const rate = exchangeRates[cur] || 1;
+      return Math.round(Number(inr || 0) * rate * 100) / 100;
+    }
+
+    let publicBundle = { razorpayKeyId: "", qr: "", gamesTelegramLink: "", freeGamesTelegramLink: "", unlimitedFee: 500, dailyDeals: {} };
+    let productDB = [];
+    let cartItems = [];
+    let wishlistItems = [];
+    let gameCheckOff = new Set();
+    let outOfStockSet = new Set();
+
+    let userData = JSON.parse(localStorage.getItem("novora_user") || "null");
+    let isLoggedIn = !!(userData && userData.id && userData.token);
+
+    let currentDetailId = null;
+    let currentBuyProduct = null;
+    let addressData = null;
+    let selectedPayment = "cod";
+    let editingOrderId = null;
+    let pendingBuyProductId = null;
+    let currentSlideIndex = 0;
+    let productImages = [];
+    let toyFilter = { age: "kids", gender: "all", cat: "Toys" };
+    let siteDenied = false;
+
+    async function gsApi(payload) {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          ...payload,
+          userId: userData ? userData.id : null,
+          token: userData ? userData.token : null
+        })
+      });
+      const data = await res.json();
+      if (!data.success && data.error) throw new Error(data.error);
+      return data;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.classList.remove("show"), 2500);
+    }
+
+    function isAge18Confirmed() {
+      return sessionStorage.getItem("novora_age18") === "1";
+    }
+
+    function askAge18(onYes, onNo) {
+      if (isAge18Confirmed()) { onYes(); return; }
+      const ov = document.createElement("div");
+      ov.id = "ageGateOv";
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;";
+      ov.innerHTML = `
+        <div style="background:#fff;border-radius:20px;max-width:360px;width:100%;padding:26px;text-align:center;">
+          <div style="font-size:44px;">🔞</div>
+          <h2 style="margin:8px 0;font-size:20px;">Age Verification</h2>
+          <p style="color:#555;font-size:14px;margin-bottom:18px;">Are you 18 years or older?</p>
+          <div style="display:flex;gap:10px;">
+            <button id="ageNoBtn" style="flex:1;padding:12px;border-radius:12px;border:2px solid #ddd;background:#fff;font-weight:700;cursor:pointer;">No</button>
+            <button id="ageYesBtn" style="flex:1;padding:12px;border-radius:12px;border:0;background:#6c3cff;color:#fff;font-weight:700;cursor:pointer;">Yes, 18+</button>
+          </div>
+        </div>`;
+      document.body.appendChild(ov);
+      document.getElementById("ageYesBtn").onclick = () => {
+        sessionStorage.setItem("novora_age18", "1");
+        siteDenied = false;
+        ov.remove();
+        onYes();
+      };
+      document.getElementById("ageNoBtn").onclick = () => {
+        ov.remove();
+        if (onNo) onNo();
+      };
+    }
+
+    async function loadStoreData() {
+      try {
+        const bundle = await gsApi({ action: "getPublicBundle" });
+        publicBundle = bundle;
+        gameCheckOff = new Set((bundle.gamecheckOff || []).map(x => x.toLowerCase()));
+        outOfStockSet = new Set((bundle.outOfStock || []).map(x => x.toLowerCase()));
+
+        const sheetProducts = Array.isArray(bundle.products) ? bundle.products : [];
+        const staticProducts = Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [];
+        const seen = new Set(sheetProducts.map(p => String(p.name || "").trim().toLowerCase()));
+        let nextId = sheetProducts.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0) + 1;
+        const mergedStatic = staticProducts
+          .filter(p => p.name && !seen.has(String(p.name).trim().toLowerCase()))
+          .map(p => ({ ...p, id: nextId++, category: p.category === "Toy" ? "Toys" : p.category }));
+
+        productDB = [...sheetProducts, ...mergedStatic];
+      } catch (e) {
+        productDB = (Array.isArray(window.PRODUCTS) ? window.PRODUCTS : []).map((p, idx) => ({
+          ...p, id: idx + 1, category: p.category === "Toy" ? "Toys" : p.category
+        }));
+      }
+
+      if (isLoggedIn) {
+        await Promise.all([loadUserCart(), loadUserWishlist(), updateOrderCount()]);
+      }
+      renderHomePage();
+    }
+
+    function getHomeProducts() {
+      if (siteDenied) return productDB.filter(p => p.category === "Games" && !p.isAdult);
+      return productDB.filter(p => p.category !== "Games" && (isAge18Confirmed() || !p.isAdult));
+    }
+
+    function renderProducts(list) {
+      const grid = document.getElementById("productGrid");
+      if (!grid) return;
+      const cur = userData?.currency || "INR";
+      const sym = currencySymbols[cur] || "₹";
+
+      if (!list || !list.length) {
+        grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;padding:2rem;color:#999;">No products found.</p>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const liked = wishlistItems.some(w => Number(w.product_id) === Number(p.id));
+        const price = convertPrice(p.price, cur);
+        const oldP = convertPrice(p.oldPrice, cur);
+        const chkOn = !gameCheckOff.has(String(p.name || "").trim().toLowerCase());
+        return `
+          <div class="product" onclick="openDetail(${p.id})">
+            <div class="product-img">
+              ${p.discount ? `<span class="discount">${p.discount}</span>` : ""}
+              <button class="wishlist-btn ${liked ? "liked" : ""}" onclick="event.stopPropagation();toggleWishlist(${p.id})">${liked ? "♥" : "♡"}</button>
+              <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'">
+            </div>
+            <div class="product-info">
+              <div class="category-name">${p.category}</div>
+              <h3>${p.name}</h3>
+              <div class="rating">★★★★☆ <span>(${p.reviews || 0})</span></div>
+              <div class="price">${sym}${price} <span class="old-price">${sym}${oldP}</span></div>
+              <div class="product-buttons">
+                <button class="add" onclick="event.stopPropagation();addToCart(${p.id})">Add Cart</button>
+                <button class="buy" onclick="event.stopPropagation();buyNow(${p.id})">Buy Now</button>
+                ${p.category === "Games" && chkOn ? `<button class="gamecheck-btn" onclick="event.stopPropagation();openGameChecker(${p.id})">🖥️ Game Checker</button>` : ""}
+                ${p.category === "Girls Service" ? `<div class="gs-contact"><button class="gs-call" onclick="event.stopPropagation();openGirlsContact('call', ${p.id})">📞 Call</button><button class="gs-wa" onclick="event.stopPropagation();openGirlsContact('wa', ${p.id})">💬 WhatsApp</button></div>` : ""}
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function selectCategory(cat) {
+      if ((cat === "Girls Service" || cat === "Toys") && !isAge18Confirmed()) {
+        askAge18(() => selectCategory(cat), () => { siteDenied = true; selectCategory("Games"); });
+        return;
+      }
+      document.querySelectorAll(".category").forEach(el => {
+        el.classList.toggle("active", el.querySelector("p")?.innerText === cat);
+      });
+      document.getElementById("toyFilterBar")?.remove();
+      if (cat === "Toys" || cat === "Games") {
+        toyFilter = { age: "kids", gender: "all", cat };
+        renderToyBar();
+        return;
+      }
+      renderProducts(productDB.filter(p => p.category === cat));
+    }
+
+    function showAllProducts() {
+      if (!isAge18Confirmed()) {
+        askAge18(showAllProducts, () => { siteDenied = true; selectCategory("Games"); });
+        return;
+      }
+      siteDenied = false;
+      document.getElementById("toyFilterBar")?.remove();
+      document.querySelectorAll(".category").forEach((el, idx) => el.classList.toggle("active", idx === 0));
+      renderProducts(getHomeProducts());
+    }
+
+    function renderToyBar() {
+      const grid = document.getElementById("productGrid");
+      if (!grid) return;
+      document.getElementById("toyFilterBar")?.remove();
+      const bar = document.createElement("div");
+      bar.id = "toyFilterBar";
+      bar.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;";
+      const btn = (lbl, act, fn) => `<button onclick="${fn}" style="padding:7px 14px;border-radius:20px;border:1px solid #6c3cff;background:${act ? "#6c3cff" : "#f0ecff"};color:${act ? "#fff" : "#333"};font-weight:700;cursor:pointer;">${lbl}</button>`;
+      bar.innerHTML =
+        btn("All", toyFilter.age === "kids", "toyFilter.age='kids';renderToyBar()") +
+        btn("🔞 18+", toyFilter.age === "18", "askAge18(()=>{toyFilter.age='18';renderToyBar()})") +
+        (toyFilter.cat === "Games"
+          ? btn("🆓 Free", toyFilter.age === "free", "toyFilter.age='free';renderToyBar()")
+          : btn("👦 Male", toyFilter.gender === "male", "toyFilter.gender=toyFilter.gender==='male'?'all':'male';renderToyBar()") +
+            btn("👧 Female", toyFilter.gender === "female", "toyFilter.gender=toyFilter.gender==='female'?'all':'female';renderToyBar()"));
+      grid.insertAdjacentElement("beforebegin", bar);
+
+      const filtered = productDB.filter(p => {
+        if (p.category !== toyFilter.cat) return false;
+        if (toyFilter.cat === "Games" && toyFilter.age === "free") return Number(p.price) === 0 && !p.isAdult;
+        if (!!p.isAdult !== (toyFilter.age === "18")) return false;
+        if (toyFilter.cat === "Toys" && toyFilter.gender !== "all" && p.gender && p.gender !== "all" && p.gender !== toyFilter.gender) return false;
+        return true;
+      });
+      renderProducts(filtered);
+    }
+
+    function searchProducts() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      document.getElementById("toyFilterBar")?.remove();
+      if (!q) { renderProducts(getHomeProducts()); return; }
+      const pool = isAge18Confirmed() ? productDB : productDB.filter(p => p.category === "Games" && !p.isAdult);
+      const res = pool.filter(p => (p.name + " " + p.category + " " + p.description).toLowerCase().includes(q));
+      renderProducts(res);
+      showToast(res.length + " products found");
+    }
+
+    // ==================== BUY & CHECKOUT FLOW ====================
+    function buyNow(id) {
+      const p = productDB.find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      if (outOfStockSet.has(String(p.name || "").trim().toLowerCase())) {
+        showToast("❌ Out of stock");
+        return;
+      }
+      currentBuyProduct = { ...p };
+      if (!isLoggedIn) {
+        pendingBuyProductId = p.id;
+        openLoginModal();
+        return;
+      }
+      if (p.category === "Games") {
+        const chkOn = !gameCheckOff.has(String(p.name || "").trim().toLowerCase());
+        if (chkOn) openGameReq(p, false);
+        else proceedGameBuy();
+        return;
+      }
+      document.getElementById("addrName").value = userData.name || "";
+      document.getElementById("addrPhone").value = userData.phone || "";
+      const gsSel = document.getElementById("addrStateGS");
+      const stIn = document.getElementById("addrState");
+      if (Array.isArray(p.allowedStates) && p.allowedStates.length === 1) {
+        gsSel.innerHTML = `<option value="">Available only in ${p.allowedStates[0]}</option><option value="${p.allowedStates[0]}">${p.allowedStates[0]}</option>`;
+        gsSel.style.display = "";
+        stIn.style.display = "none";
+      } else {
+        gsSel.style.display = "none";
+        stIn.style.display = "";
+        stIn.value = userData.state || "";
+      }
+      openAddressForm();
+    }
+
+    function openGameChecker(id) {
+      const p = productDB.find(x => Number(x.id) === Number(id));
+      if (p) openGameReq(p, true);
+    }
+
+    function openGameReq(product, checkerOnly) {
+      document.getElementById("gameReqOverlay").classList.toggle("checker-only", !!checkerOnly);
+      document.getElementById("gameReqFrame").src = "gamecheck.html?game=" + encodeURIComponent(product.name || "");
+      document.getElementById("gameReqContinueBtn").textContent = Number(product.price) > 0 ? "Continue to Payment" : "Open Telegram";
+      document.getElementById("gameReqOverlay").classList.add("active");
+    }
+
+    function closeGameReq() {
+      document.getElementById("gameReqOverlay").classList.remove("active");
+      document.getElementById("gameReqFrame").src = "about:blank";
+    }
+
+    function gameReqContinue() {
+      closeGameReq();
+      proceedGameBuy();
+    }
+
+    function proceedGameBuy() {
+      if (!currentBuyProduct) return;
+      if (Number(currentBuyProduct.price) > 0) openQrPay();
+      else if (publicBundle.freeGamesTelegramLink) window.open(publicBundle.freeGamesTelegramLink, "_blank");
+      else showToast("⚠️ Telegram link not set by admin");
+    }
+
+    // Personal UPI QR Submit
+    let qrProofBase64 = "";
+    function openQrPay() {
+      qrProofBase64 = "";
+      document.getElementById("qrPayUtr").value = "";
+      document.getElementById("qrPayFileName").textContent = "No file chosen";
+      document.getElementById("qrPayPreview").style.display = "none";
+      document.getElementById("qrPayAmount").textContent = "₹" + currentBuyProduct.price;
+      const box = document.getElementById("qrPayQrBox");
+      box.innerHTML = publicBundle.qr
+        ? `<img src="${publicBundle.qr}" alt="UPI QR">`
+        : `<p style="color:#999;padding:20px;">QR not uploaded by admin yet.</p>`;
+      document.getElementById("qrPayOverlay").classList.add("active");
+    }
+    function closeQrPay() { document.getElementById("qrPayOverlay").classList.remove("active"); }
+
+    function qrPayPick(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      document.getElementById("qrPayFileName").textContent = f.name;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          const s = Math.min(1, 650 / img.width);
+          c.width = img.width * s; c.height = img.height * s;
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          qrProofBase64 = c.toDataURL("image/jpeg", 0.78);
+          document.getElementById("qrPayPreviewImg").src = qrProofBase64;
+          document.getElementById("qrPayPreview").style.display = "block";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(f);
+    }
+
+    async function submitQrPay() {
+      const utr = document.getElementById("qrPayUtr").value.trim();
+      if (!qrProofBase64) { showToast("⚠️ Upload payment screenshot"); return; }
+      if (!/^\d{12}$/.test(utr)) { showToast("⚠️ Enter 12-digit UTR number"); return; }
+      const btn = document.getElementById("qrPaySubmitBtn");
+      btn.disabled = true; btn.textContent = "Submitting...";
+      try {
+        await gsApi({
+          action: "submitQrOrder",
+          product_id: currentBuyProduct.id,
+          product_name: currentBuyProduct.name,
+          total: currentBuyProduct.price,
+          utr: utr,
+          proof_base64: qrProofBase64
+        });
+        closeQrPay();
+        showToast("✅ Payment proof submitted! Awaiting admin approval.");
+        navigateTo("orders");
+      } catch (e) {
+        showToast("❌ " + e.message);
+      } finally {
+        btn.disabled = false; btn.textContent = "Submit Payment Proof";
+      }
+    }
+
+    function openAddressForm() { document.getElementById("addressOverlay").classList.add("active"); }
+    function closeAddressForm() { document.getElementById("addressOverlay").classList.remove("active"); }
+
+    function submitAddress(e) {
+      e.preventDefault();
+      addressData = {
+        name: document.getElementById("addrName").value.trim(),
+        phone: document.getElementById("addrPhone").value.trim(),
+        house: document.getElementById("addrHouse").value.trim(),
+        area: document.getElementById("addrArea").value.trim(),
+        city: document.getElementById("addrCity").value.trim(),
+        state: document.getElementById("addrState").value.trim(),
+        pincode: document.getElementById("addrPincode").value.trim(),
+        country: "IN"
+      };
+      if (editingOrderId) {
+        gsApi({ action: "updateOrderAddress", orderId: editingOrderId, address: addressData }).then(() => {
+          editingOrderId = null;
+          closeAddressForm();
+          showToast("✅ Address updated");
+          navigateTo("orders");
+        });
+        return;
+      }
+      closeAddressForm();
+      openReview();
+    }
+
+    function openReview() {
+      const p = currentBuyProduct;
+      const cur = userData?.currency || "INR";
+      const sym = currencySymbols[cur] || "₹";
+      const pr = convertPrice(p.price, cur);
+      const old = convertPrice(p.oldPrice, cur);
+      const diff = Math.max(0, Math.round((old - pr) * 100) / 100);
+      document.getElementById("reviewProductImg").innerHTML = p.image ? `<img src="${p.image}">` : `<span>${p.emoji || "📦"}</span>`;
+      document.getElementById("reviewProductName").textContent = p.name;
+      document.getElementById("reviewProductPrice").textContent = sym + pr;
+      document.getElementById("reviewProductOld").textContent = sym + old;
+      document.getElementById("offerAmount").textContent = sym + diff + " OFF";
+      document.getElementById("offerDiscount").textContent = "-" + sym + diff;
+      document.getElementById("reviewAddress").innerHTML = `${addressData.name} (${addressData.phone})<br>${addressData.house}, ${addressData.area}, ${addressData.city}, ${addressData.state} - ${addressData.pincode}`;
+      document.getElementById("reviewOverlay").classList.add("active");
+    }
+    function closeReview() { document.getElementById("reviewOverlay").classList.remove("active"); }
+
+    function openPayment() {
+      const p = currentBuyProduct;
+      const cur = userData?.currency || "INR";
+      const sym = currencySymbols[cur] || "₹";
+      const pr = convertPrice(p.price, cur);
+      const del = convertPrice(p.codPrice || 25, cur);
+      const onl = Math.max(0, Math.round((pr - convertPrice(30, cur)) * 100) / 100);
+      document.getElementById("codCard").style.display = p.codEnabled === false ? "none" : "block";
+      document.getElementById("codPrice").textContent = sym + del;
+      document.getElementById("onlinePrice").textContent = sym + onl;
+      selectPayment(p.codEnabled === false ? "online" : "cod");
+      document.getElementById("paymentOverlay").classList.add("active");
+    }
+    function closePayment() { document.getElementById("paymentOverlay").classList.remove("active"); }
+
+    function selectPayment(method) {
+      selectedPayment = method;
+      document.getElementById("codCard").classList.toggle("active", method === "cod");
+      document.getElementById("onlineCard").classList.toggle("active", method === "online");
+      const p = currentBuyProduct;
+      const cur = userData?.currency || "INR";
+      const sym = currencySymbols[cur] || "₹";
+      const pr = convertPrice(p.price, cur);
+      const del = convertPrice(p.codPrice || 25, cur);
+      const onl = Math.max(0, Math.round((pr - convertPrice(30, cur)) * 100) / 100);
+      document.getElementById("paymentDeliveryRow").style.display = method === "cod" ? "flex" : "none";
+      document.getElementById("paymentPriceOriginal").textContent = sym + pr;
+      document.getElementById("paymentPriceDiscount").textContent = method === "online" ? "-" + sym + convertPrice(30, cur) : sym + "0";
+      document.getElementById("paymentDeliveryCharge").textContent = "+" + sym + del;
+      document.getElementById("paymentPriceTotal").textContent = sym + (method === "cod" ? del : onl);
+    }
+
+    async function placeOrderFinal() {
+      const p = currentBuyProduct;
+      const cur = userData?.currency || "INR";
+      const pr = convertPrice(p.price, cur);
+      const del = convertPrice(p.codPrice || 25, cur);
+      const onl = Math.max(0, Math.round((pr - convertPrice(30, cur)) * 100) / 100);
+      const deduct = selectedPayment === "cod" ? del : onl;
+
+      try {
+        const w = await gsApi({ action: "getWallet" });
+        if (Number(w.balance) < deduct) {
+          closePayment();
+          showToast("⚠️ Insufficient wallet balance. Please Add Amount first.");
+          navigateTo("account");
+          return;
+        }
+        if (!confirm(`Confirm deducting ₹${deduct} from your Wallet?`)) return;
+        await gsApi({
+          action: "payOrderWithWallet",
+          deduct_amount: deduct,
+          product_id: p.id,
+          product_name: p.name,
+          category: p.category,
+          total: selectedPayment === "cod" ? (pr + del) : onl,
+          payment_method: selectedPayment === "cod" ? "Cash on Delivery (Delivery Paid)" : "Wallet (Online)",
+          address: addressData
+        });
+        closePayment();
+        showToast("✅ Order placed successfully!");
+        navigateTo("orders");
+      } catch (e) {
+        showToast("❌ " + e.message);
+      }
+    }
+
+    // ==================== GIRLS SERVICE CONTACT UNLOCK ====================
+    async function openGirlsContact(type, productId) {
+      if (!isLoggedIn) { openLoginModal(); return; }
+      const prod = productDB.find(p => Number(p.id) === Number(productId));
+      try {
+        const st = await gsApi({ action: "contactUnlockStatus", product_id: productId, type });
+        if (st.unlocked) {
+          if (type === "wa") window.open("https://wa.me/" + st.phone, "_blank");
+          else window.location.href = "tel:+" + st.phone;
+          return;
+        }
+        if (!confirm(`Unlock ${type === "wa" ? "WhatsApp" : "Call"} number for ₹${st.price} from your Wallet?`)) return;
+        const pay = await gsApi({
+          action: "contactUnlockWalletPay",
+          product_id: productId,
+          product_name: prod ? prod.name : "Girls Service",
+          type
+        });
+        alert("Unlocked Number: +" + pay.phone);
+      } catch (e) {
+        showToast("❌ " + e.message);
+      }
+    }
+
+    // ==================== WALLET ADD AMOUNT (RAZORPAY) ====================
+    async function addWalletAmount() {
+      const amt = Number(document.getElementById("walletAmountInput").value || 0);
+      if (amt < 100) { showToast("⚠️ Minimum Add Amount is ₹100"); return; }
+      try {
+        const ord = await gsApi({ action: "createRazorpayOrder", amount: amt });
+        const rzp = new Razorpay({
+          key: ord.key_id,
+          amount: ord.amount,
+          currency: ord.currency,
+          name: "NOVORA",
+          description: "Wallet Topup",
+          order_id: ord.orderId,
+          prefill: { name: userData.name, email: userData.email, contact: userData.phone },
+          handler: async function (resp) {
+            await gsApi({
+              action: "verifyWalletRazorpay",
+              razorpay_order_id: resp.razorpay_order_id,
+              razorpay_payment_id: resp.razorpay_payment_id,
+              razorpay_signature: resp.razorpay_signature
+            });
+            showToast("✅ Amount added to Wallet!");
+            renderAccountPage();
+          },
+          modal: {
+            ondismiss: () => gsApi({ action: "reportWalletFail", razorpay_order_id: ord.orderId, reason: "Cancelled" })
+          }
+        });
+        rzp.open();
+      } catch (e) {
+        showToast("❌ " + e.message);
+      }
+    }
+
+    // ==================== AUTH, CART, WISHLIST & PAGES ====================
+    function openLoginModal() { document.getElementById("loginOverlay").classList.add("active"); }
+    function closeLoginModal() { document.getElementById("loginOverlay").classList.remove("active"); }
+
+    function switchLoginTab(tab) {
+      document.getElementById("loginTabBtn").classList.toggle("active", tab === "login");
+      document.getElementById("signupTabBtn").classList.toggle("active", tab === "signup");
+      document.getElementById("loginFormModal").classList.toggle("active", tab === "login");
+      document.getElementById("signupFormModal").classList.toggle("active", tab === "signup");
+    }
+
+    async function handleLoginModal(e) {
+      e.preventDefault();
+      try {
+        const d = await gsApi({
+          action: "login",
+          emailPhone: document.getElementById("loginEmailPhoneModal").value.trim(),
+          password: document.getElementById("loginPasswordModal").value
+        });
+        userData = d.user;
+        isLoggedIn = true;
+        localStorage.setItem("novora_user", JSON.stringify(userData));
+        closeLoginModal();
+        showToast("✅ Welcome back " + userData.name);
+        await loadStoreData();
+        if (pendingBuyProductId) {
+          const pid = pendingBuyProductId;
+          pendingBuyProductId = null;
+          buyNow(pid);
+        }
+      } catch (err) {
+        showToast("❌ " + err.message);
+      }
+    }
+
+    async function handleSignupModal(e) {
+      e.preventDefault();
+      try {
+        const d = await gsApi({
+          action: "register",
+          name: document.getElementById("signupNameModal").value.trim(),
+          email: document.getElementById("signupEmailModal").value.trim(),
+          phone: document.getElementById("signupPhoneModal").value.trim(),
+          currency: document.getElementById("signupCurrencyModal").value,
+          state: document.getElementById("signupStateModal").value,
+          password: document.getElementById("signupPasswordModal").value
+        });
+        userData = d.user;
+        isLoggedIn = true;
+        localStorage.setItem("novora_user", JSON.stringify(userData));
+        closeLoginModal();
+        showToast("🎉 Account created!");
+        await loadStoreData();
+      } catch (err) {
+        showToast("❌ " + err.message);
+      }
+    }
+
+    function logoutUser() {
+      userData = null;
+      isLoggedIn = false;
+      localStorage.removeItem("novora_user");
+      cartItems = [];
+      wishlistItems = [];
+      updateCartCount();
+      updateWishlistCount();
+      showToast("👋 Logged out");
+      navigateTo("home");
+    }
+
+    async function loadUserCart() {
+      const d = await gsApi({ action: "getCart" });
+      cartItems = d.cart || [];
+      updateCartCount();
+    }
+
+    async function addToCart(id) {
+      if (!isLoggedIn) { openLoginModal(); return; }
+      const p = productDB.find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      await gsApi({
+        action: "addCart", product_id: p.id, product_name: p.name,
+        price: p.price, oldPrice: p.oldPrice, discount: p.discount,
+        image: p.image, emoji: p.emoji, category: p.category
+      });
+      await loadUserCart();
+      showToast("Added to cart 🛒");
+    }
+
+    async function loadUserWishlist() {
+      const d = await gsApi({ action: "getWishlist" });
+      wishlistItems = d.wishlist || [];
+      updateWishlistCount();
+    }
+
+    async function toggleWishlist(id) {
+      if (!isLoggedIn) { openLoginModal(); return; }
+      const p = productDB.find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      await gsApi({
+        action: "toggleWishlist", product_id: p.id, product_name: p.name,
+        price: p.price, oldPrice: p.oldPrice, discount: p.discount,
+        image: p.image, emoji: p.emoji, category: p.category
+      });
+      await loadUserWishlist();
+      renderProducts(getHomeProducts());
+    }
+
+    function updateCartCount() {
+      document.getElementById("headerCartCount").textContent = cartItems.length;
+      document.getElementById("sideCartCount").textContent = cartItems.length;
+    }
+
+    function updateWishlistCount() {
+      document.getElementById("headerWishlistCount").textContent = wishlistItems.length;
+      document.getElementById("sideWishlistCount").textContent = wishlistItems.length;
+    }
+
+    function openDrawer(type) {
+      if (!isLoggedIn) { openLoginModal(); return; }
+      const items = type === "wishlist" ? wishlistItems : cartItems;
+      document.getElementById("drawerTitle").innerHTML = `${type === "wishlist" ? "❤️ Wishlist" : "🛒 Cart"} <span>(${items.length})</span>`;
+      const body = document.getElementById("drawerBody");
+      if (!items.length) {
+        body.innerHTML = `<div class="drawer-empty"><span>${type === "wishlist" ? "❤️" : "🛒"}</span><p>Your ${type} is empty</p></div>`;
+      } else {
+        body.innerHTML = `<div class="drawer-products">${items.map(it => `
+          <div class="drawer-product">
+            <div class="drawer-product-img"><img src="${it.image}" onerror="this.style.display='none'"></div>
+            <div class="drawer-product-info"><h4>${it.product_name}</h4><div class="price">₹${it.price}</div></div>
+            <button class="buy" style="padding:7px 14px;border-radius:16px;border:0;cursor:pointer;" onclick="closeDrawer();buyNow(${it.product_id})">Buy</button>
+          </div>`).join("")}</div>`;
+      }
+      document.getElementById("drawer").classList.add("open");
+      document.getElementById("drawerOverlay").classList.add("active");
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawer").classList.remove("open");
+      document.getElementById("drawerOverlay").classList.remove("active");
+    }
+
+    function toggleMenu() {
+      document.getElementById("sideMenu").classList.toggle("open");
+      document.getElementById("sideMenuOverlay").classList.toggle("active");
+    }
+    function closeMenu() {
+      document.getElementById("sideMenu").classList.remove("open");
+      document.getElementById("sideMenuOverlay").classList.remove("active");
+    }
+
+    function navigateTo(page) {
+      document.querySelectorAll(".bottom-nav button").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+      const hideTop = page === "orders" || page === "account";
+      document.getElementById("mainHeader").classList.toggle("hidden", hideTop);
+      document.getElementById("categoriesWrapper").classList.toggle("hidden", hideTop);
+
+      if (page === "home") renderHomePage();
+      else if (page === "orders") renderOrdersPage();
+      else if (page === "account") renderAccountPage();
+      else if (page === "deals") renderDealsPage();
+      else if (page === "contact") document.getElementById("pageContent").innerHTML = `<div class="page-content"><h1>📞 Contact Us</h1><div class="card"><p>Support Email: <b>support@novora.com</b></p></div></div>`;
+      else if (page === "about") document.getElementById("pageContent").innerHTML = `<div class="page-content"><h1>ℹ️ About NOVORA</h1><div class="card"><p>NOVORA — Smart Shopping & Digital Storefront.</p></div></div>`;
+    }
+
+    function renderHomePage() {
+      document.getElementById("pageContent").innerHTML = `
+        <main>
+          <section class="hero">
+            <div class="hero-text">
+              <span class="offer">LIMITED TIME OFFER</span>
+              <h1>Smart shopping.<br><span>Better prices.</span></h1>
+              <p>Discover handpicked products & instant digital games.</p>
+              <button onclick="navigateTo('deals')">Explore Deals →</button>
+            </div>
+            <div class="hero-product">🎧</div>
+          </section>
+          <div class="section-head">
+            <h2>🔥 Featured Products</h2>
+            <p onclick="showAllProducts()">View all →</p>
+          </div>
+          <section class="products" id="productGrid"></section>
+          <section class="why">
+            <div class="why-box"><span>🚚</span><b>Fast Delivery</b></div>
+            <div class="why-box"><span>🔒</span><b>Secure Payment</b></div>
+            <div class="why-box"><span>↩️</span><b>Easy Returns</b></div>
+            <div class="why-box"><span>💬</span><b>24/7 Support</b></div>
+          </section>
+        </main>
+        <footer class="nf">
+          <div class="nf-inner">
+            <div class="nf-brand"><b>NOV<span>ORA</span></b><p>Smart Shop • Better prices, every day</p></div>
+            <div class="nf-links">
+              <button onclick="navigateTo('about')">About Us</button>
+              <button onclick="navigateTo('contact')">Contact Us</button>
+              <button onclick="navigateTo('deals')">Deals</button>
+              <button onclick="navigateTo('orders')">My Orders</button>
+            </div>
+          </div>
+          <div class="nf-bottom"><span>© ${new Date().getFullYear()} <b>NOVORA</b>. All rights reserved.</span><span>By Indians 🇮🇳</span></div>
+        </footer>`;
+      renderProducts(getHomeProducts());
+    }
+
+    async function renderOrdersPage() {
+      if (!isLoggedIn) { openLoginModal(); return; }
+      const content = document.getElementById("pageContent");
+      content.innerHTML = `<div class="page-content"><h1>📦 My Orders</h1><p>Loading orders...</p></div>`;
+      try {
+        const d = await gsApi({ action: "getOrders" });
+        const orders = d.orders || [];
+        if (!orders.length) {
+          content.innerHTML = `<div class="page-content"><h1>📦 My Orders</h1><div class="card" style="text-align:center;">No orders yet.</div></div>`;
+          return;
+        }
+        content.innerHTML = `<div class="page-content"><h1>📦 My Orders (${orders.length})</h1>${orders.map(o => `
+          <div class="card" style="cursor:pointer;" onclick="openOrderDetail(${o.id})">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3>${o.product_name}</h3>
+              <span class="order-status-badge">${o.pay_review === "Pending" ? "Verification Pending" : (o.pay_review === "Rejected" ? "Payment Rejected" : o.status)}</span>
+            </div>
+            <div style="font-size:13.5px;color:#555;margin-top:6px;">Order #${o.id} • ₹${o.total} • ${o.payment_method}</div>
+          </div>`).join("")}</div>`;
+      } catch (e) {
+        content.innerHTML = `<div class="page-content"><h1>📦 My Orders</h1><div class="card">Error loading orders.</div></div>`;
+      }
+    }
+
+    async function openOrderDetail(orderId) {
+      const d = await gsApi({ action: "getOrderDetail", orderId });
+      const o = d.order;
+      const body = document.getElementById("orderDetailBody");
+      document.getElementById("orderStatusBadge").textContent = o.pay_review || o.status;
+      body.innerHTML = `
+        <div class="order-meta"><strong>Order ID:</strong> #${o.id}</div>
+        <div class="order-meta"><strong>Product:</strong> ${o.product_name}</div>
+        <div class="order-meta"><strong>Amount:</strong> ₹${o.total}</div>
+        <div class="order-meta"><strong>Payment:</strong> ${o.payment_method}</div>
+        ${o.pay_review === "Rejected" ? `<div class="order-meta" style="color:#c0392b;"><strong>Reject Reason:</strong> ${o.reject_reason}</div>` : ""}
+        ${o.telegram_link && o.status !== "Cancelled" ? `<div style="margin:14px 0;"><a href="${o.telegram_link}" target="_blank" style="display:block;text-align:center;padding:13px;border-radius:12px;background:#229ED9;color:#fff;font-weight:700;text-decoration:none;">✈️ Join Telegram Channel</a></div>` : ""}
+        ${o.status === "Pending" && !o.pay_review ? `<button onclick="cancelOrder(${o.id})" style="width:100%;padding:13px;background:#ff4757;color:#fff;border:0;border-radius:12px;font-weight:700;margin-top:12px;cursor:pointer;">❌ Cancel Order</button>` : ""}
+        <button onclick="closeOrderDetail()" style="width:100%;padding:12px;background:#eee;border:0;border-radius:12px;font-weight:700;margin-top:10px;cursor:pointer;">Close</button>`;
+      document.getElementById("orderDetailOverlay").classList.add("active");
+    }
+    function closeOrderDetail() { document.getElementById("orderDetailOverlay").classList.remove("active"); }
+
+    async function cancelOrder(orderId) {
+      if (!confirm("Cancel this order?")) return;
+      await gsApi({ action: "cancelOrderUser", orderId });
+      closeOrderDetail();
+      showToast("✅ Order cancelled");
+      renderOrdersPage();
+    }
+
+    async function renderAccountPage() {
+      if (!isLoggedIn) { openLoginModal(); return; }
+      const w = await gsApi({ action: "getWallet" });
+      document.getElementById("pageContent").innerHTML = `
+        <div class="page-content">
+          <h1>👤 My Account</h1>
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div>
+              <h2>${userData.name}</h2>
+              <p style="color:#666;font-size:13.5px;">${userData.email} • ${userData.phone} (${userData.state})</p>
+            </div>
+            <button onclick="logoutUser()" style="padding:9px 20px;background:#ff4757;color:#fff;border:0;border-radius:20px;font-weight:700;cursor:pointer;">Logout</button>
+          </div>
+          <div class="card">
+            <h3>💰 My Wallet</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0;">
+              <div style="background:#f0ecff;padding:12px;border-radius:12px;"><small>Available Balance</small><div style="font-size:20px;font-weight:800;color:#6c3cff;">₹${w.balance}</div></div>
+              <div style="background:#e9f8ef;padding:12px;border-radius:12px;"><small>My Earning</small><div style="font-size:20px;font-weight:800;color:#1a9b4b;">₹${w.earning}</div></div>
+              <div style="background:#fff4ec;padding:12px;border-radius:12px;"><small>My Withdrawal</small><div style="font-size:20px;font-weight:800;color:#d35400;">₹${w.withdrawal}</div></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input id="walletAmountInput" type="number" min="100" placeholder="Min ₹100" style="flex:1;padding:12px;border:2px solid #e4ddff;border-radius:12px;">
+              <button onclick="addWalletAmount()" style="padding:12px 22px;background:#6c3cff;color:#fff;border:0;border-radius:12px;font-weight:700;cursor:pointer;">➕ Add Amount</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderDealsPage() {
+      const deals = productDB.filter(p => p.showInDeals && (isAge18Confirmed() || !p.isAdult));
+      const list = deals.length ? deals : getHomeProducts().slice(0, 8);
+      document.getElementById("pageContent").innerHTML = `<div class="page-content"><h1>🔥 Special Deals</h1><section class="products" id="productGrid"></section></div>`;
+      renderProducts(list);
+    }
+
+    function openSellModal() {
+      if (!isLoggedIn) { openLoginModal(); return; }
+      alert("Use the Seller Listing option inside your Account dashboard once approved.");
+    }
+
+    function openDetail(id) {
+      const p = productDB.find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      if (p.isAdult && !isAge18Confirmed()) { askAge18(() => openDetail(id)); return; }
+      currentDetailId = p.id;
+      document.getElementById("dName").textContent = p.name;
+      document.getElementById("dSub").textContent = p.category;
+      document.getElementById("dPrice").textContent = "₹" + p.price;
+      document.getElementById("dOld").textContent = "₹" + p.oldPrice;
+      document.getElementById("dOff").textContent = p.discount || "";
+      document.getElementById("dDesc").textContent = p.description || "";
+      document.getElementById("dGameActions").style.display = p.category === "Games" ? "flex" : "none";
+      document.getElementById("dGirlsContact").style.display = p.category === "Girls Service" ? "flex" : "none";
+
+      productImages = (Array.isArray(p.images) && p.images.length) ? p.images : [p.image];
+      currentSlideIndex = 0;
+      document.getElementById("sliderContainer").innerHTML = productImages.map(im => `<img src="${im}">`).join("");
+      document.getElementById("sliderDots").innerHTML = productImages.map((_, i) => `<span class="dot ${i === 0 ? "active" : ""}" onclick="goToSlide(${i})"></span>`).join("");
+      document.getElementById("thumbnailStrip").innerHTML = productImages.map((im, i) => `<img src="${im}" class="${i === 0 ? "active" : ""}" onclick="goToSlide(${i})">`).join("");
+      updateSlider();
+      document.getElementById("detailOverlay").classList.add("active");
+    }
+    function closeDetail() { document.getElementById("detailOverlay").classList.remove("active"); }
+    function updateSlider() {
+      document.getElementById("sliderContainer").style.transform = `translateX(-${currentSlideIndex * 100}%)`;
+    }
+    function slideGallery(d) {
+      if (productImages.length <= 1) return;
+      currentSlideIndex = (currentSlideIndex + d + productImages.length) % productImages.length;
+      updateSlider();
+    }
+    function goToSlide(i) { currentSlideIndex = i; updateSlider(); }
+    function buyNowDetail() { if (currentDetailId) buyNow(currentDetailId); }
+    function toggleWishlistDetail() { if (currentDetailId) toggleWishlist(currentDetailId); }
+    function shareCurrentProduct() {
+      navigator.clipboard?.writeText(window.location.href);
+      showToast("🔗 Link copied!");
+    }
+
+    async function updateOrderCount() {
+      if (!isLoggedIn) return;
+      const d = await gsApi({ action: "getOrders" });
+      document.getElementById("sideOrderCount").textContent = (d.orders || []).length;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!isAge18Confirmed()) askAge18(() => renderHomePage(), () => { siteDenied = true; selectCategory("Games"); });
+      loadStoreData();
+    });
+  </script>
+</body>
+</html>

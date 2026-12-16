@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can I Run This Game? — PC System Requirements & FPS Checker</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-2: #faf9ff;
+      --border: #e8e8eb;
+      --border-2: #dedee5;
+      --text: #171717;
+      --muted: #555560;
+      --dim: #8a8a96;
+      --accent: #6c3cff;
+      --accent-dark: #5a2fd6;
+      --accent-soft: #f0ecff;
+      --accent-line: #e4ddff;
+      --accent-ink: #ffffff;
+      --cyan: #9b7bff;
+      --amber: #d98200;
+      --green: #1b8c4a;
+      --red: #e5384b;
+      --radius: 16px;
+      --maxw: 1160px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      --display: var(--font);
+      --mono: var(--font);
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; font-family: var(--font); }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3 { font-weight: 800; line-height: 1.2; margin: 0; letter-spacing: -.01em; }
+    p { margin: 0; }
+    .container { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
+
+    /* Hero */
+    .page-hero.sunset {
+      position: relative; padding: 30px 0 60px;
+      background: linear-gradient(135deg, var(--accent-soft) 0%, #ffffff 100%);
+      border-bottom: 1px solid var(--accent-line);
+    }
+    .kicker { font-size: .75rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; display: block; }
+    .page-hero h1 { font-size: clamp(1.4rem, 4vw, 2.2rem); margin: 6px 0 10px; color: var(--text); }
+    .page-hero p { color: var(--muted); font-size: .98rem; max-width: 640px; }
+
+    /* Main Grid */
+    .ck { max-width: var(--maxw); margin: -32px auto 0; padding: 0 20px 40px; position: relative; z-index: 3; }
+    .ck-grid { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 20px; align-items: start; }
+    @media (max-width: 980px) { .ck-grid { grid-template-columns: 1fr; } }
+
+    .ck-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+    .ck-panel + .ck-panel { margin-top: 16px; }
+    .ck-step { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text); }
+    .ck-step b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: .78rem; font-weight: 700; }
+
+    /* Performance Targets */
+    .tg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 640px) { .tg-grid { grid-template-columns: repeat(2, 1fr); } }
+    .tg {
+      text-align: left; cursor: pointer; background: #fafafc;
+      border: 2px solid var(--border); border-radius: 14px; padding: 12px 14px;
+      color: var(--text); font: inherit; transition: border-color .15s, background .15s;
+    }
+    .tg:hover { border-color: var(--accent-line); background: var(--accent-soft); }
+    .tg strong { display: block; font-size: .92rem; font-weight: 700; line-height: 1.25; }
+    .tg small { display: block; margin-top: 4px; color: var(--dim); font-size: .75rem; line-height: 1.3; }
+    .tg[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+    .tg[aria-pressed="true"] small { color: var(--accent-dark); }
+
+    /* Fields */
+    .ck-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .ck-row + .ck-row { margin-top: 18px; }
+    .ram-field + .ck-row { margin-top: 24px; }
+    @media (max-width: 640px) { .ck-row { grid-template-columns: 1fr; } }
+    .ck-label { display: block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--dim); margin-bottom: 8px; }
+    .ck-sel, .pick-input { height: 46px; }
+    .ck-sel {
+      -webkit-appearance: none; appearance: none; width: 100%; color: var(--text);
+      background: #fafafc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c3cff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 14px;
+      border: 2px solid var(--border-2); border-radius: 12px; padding: 10px 38px 10px 14px;
+      font-size: .94rem; font-weight: 500; outline: none; cursor: pointer;
+    }
+    .ck-sel:hover { border-color: var(--accent-line); }
+    .ck-sel:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108, 60, 255, .14); }
+    .ck-hint { margin-top: 8px; font-size: .78rem; line-height: 1.4; color: var(--dim); }
+
+    /* RAM Slider */
+    .ram-field { margin-top: 18px; }
+    .ram-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 2px; }
+    .ram-head .ck-label { margin: 0; }
+    .ram-val { display: flex; align-items: baseline; gap: 5px; padding: 3px 12px; border: 2px solid var(--border-2); border-radius: 999px; background: #fafafc; }
+    .ram-val.bad { border-color: var(--red); }
+    .ram-val input { width: 3.6ch; padding: 0; border: 0; background: none; outline: none; text-align: right; color: var(--text); font-size: 1rem; font-weight: 800; line-height: 1.5; }
+    .ram-val span { font-size: .8rem; font-weight: 600; color: var(--muted); }
+    .ram-range { --p: 33.3%; -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 30px; margin: 4px 0 0; background: transparent; cursor: pointer; }
+    .ram-range::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--cyan)) no-repeat 0 0 / var(--p) 100%, #e8e8eb; }
+    .ram-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -7px; border-radius: 50%; background: #fff; border: 5px solid var(--accent); box-shadow: 0 0 0 5px rgba(108, 60, 255, .12), 0 2px 8px rgba(0, 0, 0, .2); }
+    .ram-range::-moz-range-track { height: 8px; border-radius: 99px; background: #e8e8eb; }
+    .ram-range::-moz-range-progress { height: 8px; border-radius: 99px; background: var(--accent); }
+    .ram-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 5px solid var(--accent); }
+    .ram-scale { position: relative; height: 18px; margin-top: 2px; font-size: .72rem; font-weight: 600; color: var(--dim); }
+    .ram-scale span { position: absolute; top: 0; transform: translateX(-50%); }
+    .ram-scale span:first-child { transform: none; left: 0 !important; }
+    .ram-scale span:last-child { transform: none; left: auto !important; right: 0; }
+    .ram-scale span.on { color: var(--accent); }
+
+    /* Searchable Picker */
+    .pick { position: relative; }
+    .pick-input {
+      width: 100%; color: var(--text);
+      background: #fafafc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c3cff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 14px;
+      border: 2px solid var(--border-2); border-radius: 12px; padding: 10px 38px 10px 14px;
+      font-size: .94rem; font-weight: 500; outline: none; cursor: pointer; text-overflow: ellipsis;
+    }
+    .pick-input:hover { border-color: var(--accent-line); }
+    .pick.open .pick-input { cursor: text; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108, 60, 255, .14); background-color: #fff; }
+    .pick-list {
+      position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); max-height: 320px; overflow-y: auto;
+      padding: 6px; background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: 0 14px 34px -8px rgba(0, 0, 0, .18);
+    }
+    .pick-group { position: sticky; top: -6px; z-index: 1; margin: 0 -6px; padding: 9px 14px 6px; background: #fff; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+    .pick-opt { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 10px; font-size: .9rem; color: var(--text); cursor: pointer; }
+    .pick-opt.active { background: var(--accent-soft); }
+    .pick-opt[aria-selected="true"] { color: var(--accent); font-weight: 700; }
+    .pick-opt[aria-selected="true"]::after { content: "✓"; margin-left: auto; font-size: .85rem; }
+    .pick-empty { padding: 14px 10px; font-size: .86rem; color: var(--muted); }
+
+    /* Result Card */
+    .res {
+      position: sticky; top: 16px; overflow: hidden;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, .06);
+    }
+    .res::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--accent), var(--cyan)); }
+    @media (max-width: 980px) { .res { position: static; } }
+    .res-top { display: flex; align-items: center; gap: 18px; }
+    .ring-wrap { position: relative; width: 122px; height: 122px; flex: none; }
+    .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: var(--accent-soft); stroke-width: 10; }
+    .ring-fill { fill: none; stroke: url(#ringGrad); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.2, .8, .2, 1); }
+    .ring-label { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+    .ring-label strong { font-size: 1.3rem; font-weight: 800; line-height: 1; }
+    .ring-label small { color: var(--dim); font-size: .68rem; margin-top: 4px; }
+
+    .verdict { font-size: 1.1rem; font-weight: 800; line-height: 1.25; }
+    .verdict.ok { color: var(--green); }
+    .verdict.warn { color: var(--amber); }
+    .verdict.bad { color: var(--red); }
+    .res-desc { color: var(--muted); font-size: .86rem; line-height: 1.5; margin: 6px 0 0; }
+
+    .fps-badge {
+      display: inline-block; margin-top: 10px; padding: 5px 11px; border-radius: 999px;
+      background: #e8f6ee; border: 1px solid #bfe5cc;
+      color: var(--green); font-size: .8rem; font-weight: 700;
+    }
+
+    .parts { margin-top: 22px; display: grid; gap: 15px; }
+    .part-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .part-head strong { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .part-head span { font-size: .72rem; font-weight: 700; text-transform: uppercase; }
+    .part-name { color: var(--dim); font-size: .82rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meter { position: relative; height: 8px; margin-top: 8px; background: #f0f0f4; border: 1px solid var(--border); border-radius: 99px; }
+    .meter > i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 99px; transition: width .6s ease, background .3s; }
+    .meter > i.ok { background: linear-gradient(90deg, #1b8c4a, #3fbf72); }
+    .meter > i.warn { background: linear-gradient(90deg, #d98200, #f5a623); }
+    .meter > i.bad { background: linear-gradient(90deg, #e5384b, #ff6b78); }
+    .meter > b { position: absolute; top: -5px; bottom: -5px; left: 62.5%; width: 2px; border-radius: 2px; background: var(--text); opacity: .45; }
+    .c-ok { color: var(--green); } .c-warn { color: var(--amber); } .c-bad { color: var(--red); }
+
+    .meter-key { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: .74rem; color: var(--dim); }
+    .meter-key i { width: 2px; height: 12px; background: var(--text); opacity: .45; }
+
+    .vram-box { background: #fff7e6; border: 1px solid #ffe0a3; border-radius: 12px; padding: 11px 14px; margin-top: 16px; font-size: .84rem; color: #7a5200; }
+    .vram-box strong { color: #b36b00; }
+
+    .tech-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+    .tech-pill { font-size: .72rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 999px; padding: 4px 10px; }
+
+    /* Baseline Section */
+    .ref { margin-top: 40px; }
+    .ref-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .ref-head h2 { font-size: 1.15rem; }
+    .ref-head span { font-size: .8rem; color: var(--dim); }
+    .xbox { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+    @media (max-width: 760px) { .xbox { grid-template-columns: 1fr 1fr; } }
+    .xbox > div { padding: 16px 18px; border-left: 1px solid var(--border); }
+    .xbox > div:first-child { border-left: 0; }
+    .xbox small { display: block; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
+    .xbox strong { display: block; margin-top: 6px; font-size: 1rem; font-weight: 800; line-height: 1.25; }
+    .xbox span { display: block; margin-top: 3px; color: var(--muted); font-size: .82rem; }
+  </style>
+</head>
+<body>
+
+  <main>
+    <section class="page-hero sunset">
+      <div class="container">
+        <span class="kicker">Hardware Benchmark</span>
+        <h1>Can I Run <span id="gname">this game</span> on PC?</h1>
+        <p>Check if your PC is ready for <span id="gname2">this game</span>. Set your CPU, GPU, RAM, and storage against targets from 1080p Low to 4K Ultra and get estimated FPS.</p>
+      </div>
+    </section>
+
+    <div class="ck">
+      <div class="ck-grid">
+        <div>
+          <!-- Step 1 -->
+          <section class="ck-panel">
+            <h2 class="ck-step"><b>1</b>Performance target</h2>
+            <div class="tg-grid" id="targets" role="group">
+              <button type="button" class="tg" data-v="1080p-low" aria-pressed="true"><strong>1080p Low</strong><small>30–60 FPS · minimum</small></button>
+              <button type="button" class="tg" data-v="series-s" aria-pressed="false"><strong>Series S parity</strong><small>1080p · 30 FPS</small></button>
+              <button type="button" class="tg" data-v="1080p-high" aria-pressed="false"><strong>1080p High</strong><small>60 FPS solid</small></button>
+              <button type="button" class="tg" data-v="xbox-parity" aria-pressed="false"><strong>Series X parity</strong><small>Dynamic 4K · 30 FPS</small></button>
+              <button type="button" class="tg" data-v="1440p-high" aria-pressed="false"><strong>1440p High</strong><small>60 FPS</small></button>
+              <button type="button" class="tg" data-v="4k-ultra" aria-pressed="false"><strong>4K Ultra</strong><small>60+ FPS</small></button>
+            </div>
+          </section>
+
+          <!-- Step 2 -->
+          <section class="ck-panel">
+            <h2 class="ck-step"><b>2</b>Your PC Specs</h2>
+            <div class="ck-row">
+              <div>
+                <label class="ck-label" for="gpu-input">Graphics card (GPU)</label>
+                <div class="pick" id="gpu-pick">
+                  <input class="pick-input" id="gpu-input" type="text" autocomplete="off" spellcheck="false" data-ph="Type to search, e.g. 4060 or 7800 XT">
+                  <div class="pick-list" id="gpu-list" hidden></div>
+                </div>
+                <select id="gpu" hidden>
+                  <optgroup label="NVIDIA RTX 50 Series">
+                    <option value="254|32|575">RTX 5090 (32 GB)</option>
+                    <option value="170|16|360">RTX 5080 (16 GB)</option>
+                    <option value="152|16|300">RTX 5070 Ti (16 GB)</option>
+                    <option value="122|12|250">RTX 5070 (12 GB)</option>
+                    <option value="90|16|180">RTX 5060 Ti 16GB</option>
+                    <option value="74|8|145">RTX 5060 (8 GB)</option>
+                  </optgroup>
+                  <optgroup label="NVIDIA RTX 40 Series">
+                    <option value="200|24|450">RTX 4090 (24 GB)</option>
+                    <option value="160|16|320">RTX 4080 Super (16 GB)</option>
+                    <option value="156|16|320">RTX 4080 (16 GB)</option>
+                    <option value="140|16|285">RTX 4070 Ti Super (16 GB)</option>
+                    <option value="120|12|220">RTX 4070 Super (12 GB)</option>
+                    <option value="102|12|200">RTX 4070 (12 GB)</option>
+                    <option value="75|16|165">RTX 4060 Ti 16GB</option>
+                    <option value="74|8|160">RTX 4060 Ti 8GB</option>
+                    <option value="58|8|115">RTX 4060 (8 GB)</option>
+                  </optgroup>
+                  <optgroup label="NVIDIA RTX 30 Series">
+                    <option value="128|24|450">RTX 3090 Ti (24 GB)</option>
+                    <option value="116|24|350">RTX 3090 (24 GB)</option>
+                    <option value="112|12|350">RTX 3080 Ti (12 GB)</option>
+                    <option value="102|10|320">RTX 3080 10GB</option>
+                    <option value="84|8|290">RTX 3070 Ti (8 GB)</option>
+                    <option value="78|8|220">RTX 3070 (8 GB)</option>
+                    <option value="68|8|200">RTX 3060 Ti (8 GB)</option>
+                    <option value="48|12|170">RTX 3060 12GB</option>
+                    <option value="44|8|170" selected>RTX 3060 8GB</option>
+                    <option value="32|8|130">RTX 3050 8GB</option>
+                    <option value="24|6|70">RTX 3050 6GB</option>
+                  </optgroup>
+                  <optgroup label="NVIDIA RTX 20 & GTX Series">
+                    <option value="76|11|250">RTX 2080 Ti (11 GB)</option>
+                    <option value="52|8|215">RTX 2070 Super (8 GB)</option>
+                    <option value="38|6|160">RTX 2060 (6 GB)</option>
+                    <option value="50|11|250">GTX 1080 Ti (11 GB)</option>
+                    <option value="28|6|125">GTX 1660 Ti / Super (6 GB)</option>
+                    <option value="15|4|75">GTX 1650 (4 GB)</option>
+                    <option value="20|6|120">GTX 1060 6GB</option>
+                    <option value="14|4|75">GTX 1050 Ti (4 GB)</option>
+                  </optgroup>
+                  <optgroup label="AMD Radeon RX 9000 / 7000 / 6000">
+                    <option value="150|16|304">RX 9070 XT (16 GB)</option>
+                    <option value="136|16|220">RX 9070 (16 GB)</option>
+                    <option value="160|24|355">RX 7900 XTX (24 GB)</option>
+                    <option value="140|20|315">RX 7900 XT (20 GB)</option>
+                    <option value="108|16|263">RX 7800 XT (16 GB)</option>
+                    <option value="90|12|245">RX 7700 XT (12 GB)</option>
+                    <option value="56|8|165">RX 7600 (8 GB)</option>
+                    <option value="102|16|300">RX 6800 XT (16 GB)</option>
+                    <option value="70|12|230">RX 6700 XT (12 GB)</option>
+                    <option value="46|8|132">RX 6600 (8 GB)</option>
+                    <option value="20|8|185">RX 580 8GB</option>
+                  </optgroup>
+                  <optgroup label="Intel Arc & Laptop GPUs">
+                    <option value="66|12|190">Arc B580 (12 GB)</option>
+                    <option value="52|16|225">Arc A770 (16 GB)</option>
+                    <option value="140|16|0">RTX 4090 Laptop (16 GB)</option>
+                    <option value="76|8|0">RTX 4070 Laptop (8 GB)</option>
+                    <option value="66|8|0">RTX 4060 Laptop (8 GB)</option>
+                    <option value="54|6|0">RTX 4050 Laptop (6 GB)</option>
+                    <option value="50|6|0">RTX 3060 Laptop (6 GB)</option>
+                    <option value="30|4|0">RTX 3050 Laptop (4 GB)</option>
+                    <option value="24|4|0">Radeon 780M (ROG Ally / Legion Go)</option>
+                  </optgroup>
+                </select>
+              </div>
+
+              <div>
+                <label class="ck-label" for="cpu-input">Processor (CPU)</label>
+                <div class="pick" id="cpu-pick">
+                  <input class="pick-input" id="cpu-input" type="text" autocomplete="off" spellcheck="false" data-ph="Type to search, e.g. 5600X or 13600K">
+                  <div class="pick-list" id="cpu-list" hidden></div>
+                </div>
+                <select id="cpu" hidden>
+                  <optgroup label="AMD Ryzen 9000 Series">
+                    <option value="107|162">Ryzen 7 9800X3D (8C/16T)</option>
+                    <option value="105|230">Ryzen 9 9950X3D (16C/32T)</option>
+                    <option value="86|88">Ryzen 7 9700X (8C/16T)</option>
+                    <option value="85|88">Ryzen 5 9600X (6C/12T)</option>
+                  </optgroup>
+                  <optgroup label="AMD Ryzen 7000 Series">
+                    <option value="98|162">Ryzen 7 7800X3D (8C/16T)</option>
+                    <option value="96|162">Ryzen 9 7950X3D (16C/32T)</option>
+                    <option value="83|142">Ryzen 7 7700X (8C/16T)</option>
+                    <option value="81|142">Ryzen 5 7600X (6C/12T)</option>
+                    <option value="78|88">Ryzen 5 7500F (6C/12T)</option>
+                  </optgroup>
+                  <optgroup label="AMD Ryzen 5000 & 3000 Series">
+                    <option value="85|142">Ryzen 7 5800X3D (8C/16T)</option>
+                    <option value="81|142">Ryzen 7 5700X3D (8C/16T)</option>
+                    <option value="68|142">Ryzen 7 5800X (8C/16T)</option>
+                    <option value="65|88" selected>Ryzen 5 5600X (6C/12T)</option>
+                    <option value="64|88">Ryzen 5 5600 (6C/12T)</option>
+                    <option value="57|88">Ryzen 5 5500 (6C/12T)</option>
+                    <option value="51|88">Ryzen 5 3600 (6C/12T)</option>
+                  </optgroup>
+                  <optgroup label="Intel Core Ultra / 14th / 13th Gen">
+                    <option value="88|250">Core Ultra 9 285K (24C)</option>
+                    <option value="85|250">Core Ultra 7 265K (20C)</option>
+                    <option value="94|253">Core i9-14900K / KF</option>
+                    <option value="91|253">Core i7-14700K / KF</option>
+                    <option value="85|181">Core i5-14600K / KF</option>
+                    <option value="83|181">Core i5-13600K / KF</option>
+                    <option value="72|148">Core i5-14400F / 13400F</option>
+                  </optgroup>
+                  <optgroup label="Intel Core 12th / 11th / 10th Gen">
+                    <option value="85|241">Core i9-12900K / KF</option>
+                    <option value="81|190">Core i7-12700K / KF</option>
+                    <option value="68|117">Core i5-12400F / 12400</option>
+                    <option value="58|89">Core i3-12100F</option>
+                    <option value="60|154">Core i5-11400F</option>
+                    <option value="51|134">Core i5-10400F</option>
+                  </optgroup>
+                  <optgroup label="Laptop CPUs">
+                    <option value="85|0">Core i9-14900HX / 13980HX</option>
+                    <option value="78|0">Core i7-14700HX / 13700HX</option>
+                    <option value="68|0">Ryzen 7 7840HS / 8845HS</option>
+                    <option value="65|0">Core i7-13700H / 12700H</option>
+                    <option value="57|0">Core i5-12500H / 13500H</option>
+                    <option value="54|0">Ryzen 5 5600H / 7535HS</option>
+                  </optgroup>
+                </select>
+              </div>
+            </div>
+
+            <div class="ram-field">
+              <div class="ram-head">
+                <label class="ck-label" for="ram-range">System RAM</label>
+                <label class="ram-val"><input type="number" id="ram-own" min="2" max="1024" step="1" value="16"><span>GB</span></label>
+              </div>
+              <input type="range" class="ram-range" id="ram-range" min="0" max="12" step="1" value="4">
+              <div class="ram-scale">
+                <span data-i="0">4</span><span data-i="2">8</span><span data-i="4">16</span><span data-i="7">32</span><span data-i="10">64</span><span data-i="12">128</span>
+              </div>
+            </div>
+
+            <div class="ck-row">
+              <div>
+                <label class="ck-label" for="ram-type">RAM type & speed</label>
+                <select id="ram-type" class="ck-sel">
+                  <option value="ddr5-fast">DDR5 6000 MHz+</option>
+                  <option value="ddr5-base">DDR5 4800–5600 MHz</option>
+                  <option value="ddr4-fast" selected>DDR4 3200–3600 MHz</option>
+                  <option value="ddr4-slow">DDR4 2133–2666 (slow)</option>
+                </select>
+              </div>
+              <div>
+                <label class="ck-label" for="storage">Storage & free space</label>
+                <select id="storage" class="ck-sel">
+                  <option value="nvme-500">NVMe Gen 4/5 · 500 GB+ free</option>
+                  <option value="nvme-350" selected>NVMe Gen 3 · 350 GB+ free</option>
+                  <option value="sata-350">SATA SSD · 350 GB+ free</option>
+                  <option value="ssd-250">SSD · only 250 GB free</option>
+                  <option value="hdd">HDD (stutter city)</option>
+                </select>
+                <p class="ck-hint">Game ~208 GB + shader cache ≈ 350 GB total</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Result Panel -->
+        <aside class="res" id="result">
+          <div class="res-top">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 160 160">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#6c3cff"/>
+                    <stop offset="100%" stop-color="#9b7bff"/>
+                  </linearGradient>
+                </defs>
+                <circle class="ring-track" cx="80" cy="80" r="70"/>
+                <circle class="ring-fill" id="ring" cx="80" cy="80" r="70" stroke-dasharray="439.82" stroke-dashoffset="439.82"/>
+              </svg>
+              <div class="ring-label"><strong id="ring-pct">—</strong><small>of target</small></div>
+            </div>
+            <div>
+              <div class="verdict ok" id="vd-title">Checking…</div>
+              <p class="res-desc" id="vd-desc"></p>
+              <div class="fps-badge" id="fps-est">Est. ~45–60 FPS</div>
+            </div>
+          </div>
+
+          <div class="parts">
+            <div class="part">
+              <div class="part-head"><strong>GPU</strong><span id="p-gpu-tag"></span></div>
+              <div class="part-name" id="p-gpu-name"></div>
+              <div class="meter"><i id="p-gpu-bar"></i><b></b></div>
+            </div>
+            <div class="part">
+              <div class="part-head"><strong>CPU</strong><span id="p-cpu-tag"></span></div>
+              <div class="part-name" id="p-cpu-name"></div>
+              <div class="meter"><i id="p-cpu-bar"></i><b></b></div>
+            </div>
+            <div class="part">
+              <div class="part-head"><strong>RAM</strong><span id="p-ram-tag"></span></div>
+              <div class="part-name" id="p-ram-name"></div>
+              <div class="meter"><i id="p-ram-bar"></i><b></b></div>
+            </div>
+            <div class="part">
+              <div class="part-head"><strong>Storage</strong><span id="p-sto-tag"></span></div>
+              <div class="part-name" id="p-sto-name"></div>
+              <div class="meter"><i id="p-sto-bar"></i><b></b></div>
+            </div>
+          </div>
+
+          <div class="meter-key"><i></i>marker line = what the target needs</div>
+          <div class="vram-box" id="vram-box" hidden><strong>VRAM:</strong> <span id="vram-msg"></span></div>
+
+          <div class="tech-row">
+            <span class="tech-pill">DirectX 12 / Vulkan</span>
+            <span class="tech-pill">DLSS</span>
+            <span class="tech-pill">FSR</span>
+            <span class="tech-pill">Keyboard & mouse</span>
+            <span class="tech-pill">Controllers</span>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Baseline Section -->
+      <section class="ref">
+        <div class="ref-head">
+          <h2>The baseline: Xbox Series X</h2>
+          <span>what the system requirements are measured against</span>
+        </div>
+        <div class="xbox">
+          <div><small>CPU</small><strong>8× Zen 2</strong><span>3.6–3.8 GHz</span></div>
+          <div><small>GPU</small><strong>12 TFLOPS</strong><span>52 RDNA 2 CUs</span></div>
+          <div><small>Memory</small><strong>16 GB</strong><span>GDDR6, shared</span></div>
+          <div><small>Storage</small><strong>NVMe SSD</strong><span>~2.4 GB/s raw</span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+
+      // Game ka naam URL se aata hai (?game=Name)
+      try {
+        var gm = new URLSearchParams(location.search).get("game");
+        if (gm) { $("gname").textContent = gm; $("gname2").textContent = gm; document.title = "Can I Run " + gm + "? — PC Requirement Checker"; }
+      } catch (e) {}
+
+      var gpuEl = $("gpu"), cpuEl = $("cpu"), ramTypeEl = $("ram-type"), stoEl = $("storage");
+      var preset = "1080p-low", ram = 16;
+
+      var REQ = {
+        "1080p-low":   { g: 44,  c: 60, r: 16, v: 6,  baseFps: 45 },
+        "series-s":    { g: 38,  c: 50, r: 16, v: 6,  baseFps: 30 },
+        "1080p-high":  { g: 60,  c: 65, r: 16, v: 8,  baseFps: 60 },
+        "xbox-parity": { g: 70,  c: 70, r: 32, v: 10, baseFps: 30 },
+        "1440p-high":  { g: 90,  c: 70, r: 32, v: 12, baseFps: 60 },
+        "4k-ultra":    { g: 150, c: 85, r: 32, v: 16, baseFps: 60 }
+      };
+      var STO = { "nvme-500": 1.5, "nvme-350": 1.3, "sata-350": 1.05, "ssd-250": 0.85, "hdd": 0.4 };
+      var STO_NAME = { "nvme-500": "NVMe Gen 4/5 · 500 GB+", "nvme-350": "NVMe Gen 3 · 350 GB+", "sata-350": "SATA SSD · 350 GB+", "ssd-250": "SSD · 250 GB", "hdd": "Mechanical HDD" };
+      var RING = 2 * Math.PI * 70;
+
+      var norm = function (s) { return s.toLowerCase().replace(/geforce|radeon|nvidia|amd|intel|core/g, "").replace(/[^a-z0-9]/g, ""); };
+      var escHtml = function (s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+
+      function picker(kind) {
+        var select = $(kind), input = $(kind + "-input"), list = $(kind + "-list"), box = $(kind + "-pick");
+        var items = [];
+        [].forEach.call(select.querySelectorAll("optgroup"), function (g) {
+          [].forEach.call(g.children, function (o) { items.push({ group: g.label, text: o.textContent, key: norm(o.textContent), index: o.index }); });
+        });
+        var shown = [], active = -1, open = false;
+        var current = function () { return select.options[select.selectedIndex].textContent; };
+        input.value = current();
+
+        function render(query) {
+          var words = query.toLowerCase().split(/\s+/).map(norm).filter(Boolean);
+          shown = items.filter(function (it) { return words.every(function (w) { return it.key.indexOf(w) >= 0; }); });
+          if (!shown.length) {
+            list.innerHTML = '<div class="pick-empty">No match. Try just the model number, like 4060 or 7800.</div>';
+            active = -1; return;
+          }
+          var html = "", group = null;
+          shown.forEach(function (it, i) {
+            if (it.group !== group) { group = it.group; html += '<div class="pick-group">' + escHtml(group) + "</div>"; }
+            html += '<div class="pick-opt" id="' + kind + '-o' + i + '" data-i="' + i + '" aria-selected="' + (it.index === select.selectedIndex) + '">' + escHtml(it.text) + "</div>";
+          });
+          list.innerHTML = html;
+          var sel = shown.findIndex(function (it) { return it.index === select.selectedIndex; });
+          setActive(words.length ? 0 : Math.max(0, sel));
+        }
+        function setActive(i) {
+          var old = list.querySelector(".pick-opt.active");
+          if (old) old.classList.remove("active");
+          active = i;
+          var el = $(kind + "-o" + i);
+          if (el) { el.classList.add("active"); el.scrollIntoView({ block: "nearest" }); }
+        }
+        function openList(keepText) {
+          if (open) return; open = true; box.classList.add("open"); list.hidden = false;
+          input.placeholder = input.dataset.ph;
+          if (!keepText) input.value = "";
+          render(input.value);
+        }
+        function closeList(restore) {
+          if (!open) return; open = false; box.classList.remove("open"); list.hidden = true;
+          input.placeholder = "";
+          if (restore !== false) input.value = current();
+        }
+        function choose(i) {
+          var it = shown[i]; if (!it) return;
+          select.selectedIndex = it.index; input.value = it.text;
+          closeList(false); select.dispatchEvent(new Event("change"));
+        }
+        input.addEventListener("focus", function () { openList(false); });
+        input.addEventListener("click", function () { openList(false); });
+        input.addEventListener("input", function () { if (!open) openList(true); else render(input.value); });
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault(); if (!open) return openList();
+            if (shown.length) setActive((active + (e.key === "ArrowDown" ? 1 : -1) + shown.length) % shown.length);
+          } else if (e.key === "Enter" && open) { e.preventDefault(); choose(active); }
+          else if (e.key === "Escape" && open) { e.preventDefault(); closeList(); }
+        });
+        list.addEventListener("mousedown", function (e) { e.preventDefault(); });
+        list.addEventListener("click", function (e) { var o = e.target.closest(".pick-opt"); if (o) { choose(+o.dataset.i); input.blur(); } });
+        list.addEventListener("mousemove", function (e) { var o = e.target.closest(".pick-opt"); if (o && +o.dataset.i !== active) setActive(+o.dataset.i); });
+        input.addEventListener("blur", function () { setTimeout(function () { if (document.activeElement !== input) closeList(); }, 120); });
+        document.addEventListener("pointerdown", function (e) { if (open && !box.contains(e.target)) { closeList(); input.blur(); } });
+      }
+      picker("gpu"); picker("cpu");
+
+      $("targets").addEventListener("click", function (e) {
+        var b = e.target.closest("button[data-v]"); if (!b) return;
+        $("targets").querySelectorAll("button[data-v]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        preset = b.dataset.v; calc();
+      });
+
+      var SIZES = [4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96, 128];
+      var range = $("ram-range"), own = $("ram-own"), ramBox = own.closest(".ram-val");
+      function showRam(index) {
+        var pct = (index / (SIZES.length - 1)) * 100;
+        range.value = index; range.style.setProperty("--p", pct + "%");
+        [].forEach.call(document.querySelectorAll(".ram-scale span"), function (s) {
+          var i = +s.dataset.i;
+          s.style.left = "calc(11px + (100% - 22px) * " + i / (SIZES.length - 1) + ")";
+          s.classList.toggle("on", i === index && SIZES[i] === ram);
+        });
+      }
+      range.addEventListener("input", function () { ram = SIZES[+range.value]; own.value = ram; ramBox.classList.remove("bad"); showRam(+range.value); calc(); });
+      own.addEventListener("input", function () {
+        var v = parseInt(own.value, 10);
+        if (!v || v < 2 || v > 1024) { ramBox.classList.add("bad"); return; }
+        ramBox.classList.remove("bad"); ram = v;
+        var best = 0; SIZES.forEach(function (s, i) { if (Math.abs(s - v) < Math.abs(SIZES[best] - v)) best = i; });
+        showRam(best); calc();
+      });
+      own.addEventListener("blur", function () { own.value = ram; ramBox.classList.remove("bad"); });
+      showRam(4);
+
+      [gpuEl, cpuEl, ramTypeEl, stoEl].forEach(function (el) { el.addEventListener("change", calc); });
+
+      function part(key, name, ratio, state, tag) {
+        $("p-" + key + "-name").textContent = name;
+        var t = $("p-" + key + "-tag"); t.textContent = tag; t.className = "c-" + state;
+        var bar = $("p-" + key + "-bar"); bar.className = state;
+        bar.style.width = Math.max(4, Math.min(100, ratio / 1.6 * 100)) + "%";
+      }
+      var label = function (el) { return el.options[el.selectedIndex].text; };
+      var state = function (ratio) { return ratio >= 1 ? "ok" : ratio >= 0.8 ? "warn" : "bad"; };
+
+      function calc() {
+        var gv = gpuEl.value.split("|"), gs = +gv[0], vram = +gv[1];
+        var cs = +cpuEl.value.split("|")[0];
+        var rt = ramTypeEl.value, sv = stoEl.value, q = REQ[preset];
+
+        var gR = gs / q.g, cR = cs / q.c, rR = ram / q.r, sR = STO[sv];
+        var gS = state(gR), cS = state(cR);
+
+        part("gpu", label(gpuEl), gR, gS, { ok: gR >= 1.5 ? "Plenty of headroom" : "Meets target", warn: "Borderline", bad: "Below spec" }[gS]);
+        part("cpu", label(cpuEl), cR, cS, { ok: cR >= 1.3 ? "Plenty of headroom" : "Meets target", warn: "Borderline", bad: "Below spec" }[cS]);
+
+        var rS = ram >= q.r ? "ok" : ram >= 16 ? "warn" : "bad";
+        part("ram", ram + " GB " + (rt.indexOf("ddr5") >= 0 ? "DDR5" : "DDR4"), rR, rS, ram >= q.r ? (ram >= 32 ? "Recommended" : "Meets min") : ram >= 16 ? "May stutter" : "Under 16 GB");
+
+        var sS = sv.indexOf("nvme") >= 0 || sv === "sata-350" ? "ok" : sv === "ssd-250" ? "warn" : "bad";
+        part("sto", STO_NAME[sv], sR, sS, { "nvme-500": "Fast NVMe", "nvme-350": "Fast NVMe", "sata-350": "Adequate SSD", "ssd-250": "Tight space", "hdd": "HDD too slow" }[sv]);
+
+        var box = $("vram-box"), vShort = vram < q.v, vBad = vram < Math.min(6, q.v) || vram <= q.v / 2;
+        if (vShort) {
+          box.hidden = false;
+          $("vram-msg").textContent = vram + " GB, this target wants " + q.v + " GB+. " + (vBad ? "Expect crashes or missing textures." : "Lower texture quality or use DLSS/FSR.");
+        } else { box.hidden = true; }
+
+        var ratio = Math.min(gR, cR, rR, sR);
+        $("ring-pct").textContent = ratio >= 2 ? "200%+" : Math.round(ratio * 100) + "%";
+        $("ring").style.strokeDashoffset = RING * (1 - Math.min(1, ratio));
+
+        // Estimated FPS calculation
+        var bottleneck = Math.min(gR, cR);
+        var estFps = Math.round(q.baseFps * bottleneck);
+        if (vBad) estFps = Math.round(estFps * 0.65);
+        var fpsLow = Math.max(12, Math.round(estFps * 0.88));
+        var fpsHigh = Math.max(18, Math.round(estFps * 1.12));
+        $("fps-est").textContent = "Est. ~" + fpsLow + "–" + fpsHigh + " FPS" + (gR < 1 ? " (with DLSS/FSR)" : "");
+
+        var bad = gS === "bad" || cS === "bad" || ram < 16 || sv === "hdd" || vBad;
+        var border = !bad && (gS === "warn" || cS === "warn" || ram < q.r || sv === "ssd-250" || vShort);
+        var optimal = gR >= 1.3 && cR >= 1 && ram >= 32 && sv.indexOf("nvme") >= 0;
+
+        var t = $("vd-title"), d = $("vd-desc");
+        if (bad) { t.className = "verdict bad"; t.textContent = "Below minimum specs"; d.textContent = "One or more parts are well under this target. Expect severe issues, or pick a lower target."; }
+        else if (border) { t.className = "verdict warn"; t.textContent = "Borderline: low settings"; d.textContent = "You may need DLSS/FSR and lower settings for a stable frame rate."; }
+        else if (optimal) { t.className = "verdict ok"; t.textContent = "Ready: with headroom"; d.textContent = "Your rig clears this target comfortably."; }
+        else { t.className = "verdict ok"; t.textContent = "Meets target"; d.textContent = "Your PC has the hardware for this performance target."; }
+      }
+      calc();
+    })();
+  </script>
+</body>
+</html>
