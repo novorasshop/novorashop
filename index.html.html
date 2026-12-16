@@ -17,7 +17,7 @@
     .header-main{height:clamp(50px,8vh,72px);display:flex;align-items:center;gap:clamp(10px,2vw,24px);padding:0 clamp(12px,3vw,5%)}
     .menu{font-size:clamp(22px,3vw,28px);cursor:pointer;background:0;border:0;padding:5px;transition:.3s;line-height:1}
     .menu.active{transform:rotate(90deg)}
-    .logo{font-size:clamp(18px,2.5vw,26px);font-weight:900;letter-spacing:-.5px;white-space:nowrap}
+    .logo{font-size:clamp(18px,2.5vw,26px);font-weight:900;letter-spacing:-.5px;white-space:nowrap;cursor:pointer}
     .logo span{color:#6c3cff}
     .account{margin-left:auto;display:flex;align-items:center;gap:clamp(10px,2vw,22px)}
     .header-btn{background:0;border:0;font-size:clamp(18px,2.2vw,24px);cursor:pointer;position:relative;padding:4px;line-height:1;transition:.2s}
@@ -33,7 +33,7 @@
     .categories-wrapper{background:#fff;position:sticky;top:clamp(50px,8vh,72px);z-index:99;border-bottom:1px solid #eee;transition:transform .25s ease,opacity .25s ease}
     .categories-wrapper.hidden{display:none}
     .categories-wrapper.cat-away{transform:translateY(-100%);opacity:0;pointer-events:none}
-    .categories{padding:clamp(6px,1vh,12px) clamp(10px,2vw,5%) clamp(8px,1.5vh,14px);display:flex;gap:clamp(6px,1.5vw,14px);overflow-x:auto;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;cursor:grab;max-width:1400px;margin:0 auto;justify-content:center}
+    .categories{padding:clamp(6px,1vh,12px) clamp(10px,2vw,5%) clamp(8px,1.5vh,14px);display:flex;gap:clamp(6px,1.5vw,14px);overflow-x:auto;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;max-width:1400px;margin:0 auto;justify-content:center}
     .categories::-webkit-scrollbar{display:none}
     .category{flex:1 1 0;min-width:0;text-align:center;cursor:pointer;transition:.2s}
     .category:hover{transform:scale(1.05)}
@@ -44,6 +44,7 @@
     @media(min-width:640px){
       .categories{gap:16px;padding-top:12px;padding-bottom:12px}
       .category{max-width:300px;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px;border-radius:18px;background:#f7f5ff;border:1px solid #e4ddff}
+      .category:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(108,60,255,.15)}
       .category-icon{width:44px;height:44px;margin:0;border-radius:14px;font-size:22px;background:#fff;flex-shrink:0}
       .category p{margin:0;font-size:15px}
       .category.active{background:#6c3cff;border-color:#6c3cff;box-shadow:0 6px 16px rgba(108,60,255,.3)}
@@ -134,10 +135,12 @@
     #searchHistoryContainer .history-header button{background:0;border:0;color:#999;cursor:pointer}
     #searchHistoryList{display:flex;flex-wrap:wrap;gap:6px}
     #searchHistoryList .history-item{background:#f0ecff;padding:4px 12px;border-radius:20px;font-size:13px;cursor:pointer;color:#6c3cff;border:1px solid #d4ccff}
+
+    /* Product Detail & Desktop 2-Column Layout */
     .detail-overlay,.review-overlay,.payment-overlay,.order-detail-overlay{position:fixed;inset:0;background:#f5f5f7;z-index:2000;overflow-y:auto;display:none;padding-bottom:80px}
     .review-overlay{z-index:4000}.payment-overlay{z-index:5000}.order-detail-overlay{z-index:6000}
     .detail-overlay.active,.review-overlay.active,.payment-overlay.active,.order-detail-overlay.active{display:block}
-    .detail-container,.review-container,.payment-container,.order-detail-container{max-width:650px;margin:0 auto;background:#fff;padding:0 0 24px;min-height:100vh}
+    .detail-container,.review-container,.payment-container,.order-detail-container{max-width:650px;margin:0 auto;background:#fff;padding:0 0 24px;min-height:100vh;overflow-x:hidden}
     .detail-header,.review-header,.payment-header,.order-detail-header{background:#fff;position:sticky;top:0;z-index:10;border-bottom:1px solid #eee;padding:12px 16px;display:flex;align-items:center;gap:12px}
     .back-btn{background:0;border:0;font-size:24px;cursor:pointer;padding:4px 8px}
     .gallery-slider{position:relative;width:100%;aspect-ratio:1/1;background:#f5f5f7;overflow:hidden}
@@ -162,6 +165,19 @@
     .detail-desc{margin:12px 0 18px;padding:14px;background:#f7f5ff;border:1px solid #e6e2ff;border-radius:14px}
     .detail-desc h4{font-size:14px;color:#5a2fd6;margin-bottom:6px}
     .detail-desc p{font-size:14px;line-height:1.6;color:#444;white-space:pre-line}
+
+    /* Perks Chips (Cancellation, Return, COD) */
+    .detail-perks-wrap{position:relative;margin:0 0 20px}
+    .detail-perks{display:flex;flex-wrap:nowrap;gap:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-behavior:smooth}
+    .detail-perks::-webkit-scrollbar{display:none}
+    .detail-perks .perk{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;font-size:13.5px;font-weight:600;color:#1f2937;white-space:nowrap}
+    .detail-perks .perk i{font-style:normal;width:30px;height:30px;border-radius:8px;background:#f3f0ff;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+    .detail-perks .perk.perk-btn{cursor:pointer;border-color:#f3c9cd;background:#fff7f7;color:#b42318}
+    .detail-perks .perk.perk-btn i{background:#fde8ea}
+    .perks-arrow{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);font-size:20px;color:#111827;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:2}
+    .perks-arrow.left{left:-6px}.perks-arrow.right{right:-6px}.perks-arrow.show{display:flex}
+    .perk-note{display:none;margin-top:10px;padding:10px 14px;border-radius:10px;background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;font-size:13px;font-weight:600}
+
     .detail-actions{display:flex;gap:10px;margin:12px 0}
     .detail-actions button{flex:1;padding:13px 0;border:0;border-radius:30px;font-weight:700;font-size:15px;cursor:pointer}
     .detail-actions .buy{background:#6c3cff;color:#fff}
@@ -170,16 +186,43 @@
     .gs-contact-detail{display:none;gap:10px;margin:10px 0}
     .gs-contact-detail button{border:0;cursor:pointer;flex:1;padding:12px;border-radius:12px;font-weight:700;font-size:14px;color:#fff}
     .detail-share-btn{width:100%;padding:12px;border:1px solid #e6e2ff;border-radius:16px;background:#f7f5ff;color:#5a2fd6;font-size:14px;font-weight:700;cursor:pointer}
+
+    /* Pack & Deliver Section */
+    .pack-section{padding:16px 16px 6px;display:none}
+    .pack-section h4{font-size:15px;font-weight:700;margin-bottom:12px;color:#fff;text-align:center;padding:10px 12px;border-radius:10px;background:linear-gradient(90deg,#6c3cff,#e85d9b)}
+    .pack-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .pack-grid.pack-3{grid-template-columns:repeat(3,1fr)}
+    .pack-grid .pack-item{position:relative;border-radius:12px;overflow:hidden;background:#f7f7f8;aspect-ratio:3/4}
+    .pack-grid .pack-item img{width:100%;height:100%;object-fit:cover;display:block}
+    .pack-grid .pack-item span{position:absolute;left:8px;bottom:6px;color:#fff;font-weight:800;font-size:20px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+    @media (max-width:768px){.pack-grid,.pack-grid.pack-3{display:flex;overflow-x:auto;gap:10px;scroll-snap-type:x mandatory}.pack-grid .pack-item{flex:0 0 62%;scroll-snap-align:start}}
+
+    /* Similar Products Section */
     .related-section{padding:16px}
+    .related-section h4{font-size:16px;font-weight:700;margin-bottom:10px;color:#333}
     .related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
-    .related-item{background:#f7f7f8;border-radius:12px;padding:10px;text-align:center;cursor:pointer}
-    .related-item img{width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:8px}
+    .related-item{background:#f7f7f8;border-radius:12px;padding:10px;text-align:center;cursor:pointer;transition:.2s;border:1px solid transparent}
+    .related-item:hover{transform:translateY(-3px);border-color:#6c3cff}
+    .related-item img{width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:8px;background:#e8e8eb}
     .related-item .r-name{font-size:12px;font-weight:600;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .related-item .r-price{font-size:13px;font-weight:700;color:#6c3cff}
-    .address-overlay,.login-overlay,.qrpay-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:3000;display:none;justify-content:center;align-items:center;padding:16px;backdrop-filter:blur(4px)}
-    .login-overlay{z-index:7000}.qrpay-overlay{z-index:6000}
-    .address-overlay.active,.login-overlay.active,.qrpay-overlay.active{display:flex}
-    .address-modal,.login-modal,.qrpay-modal{background:#fff;border-radius:24px;max-width:440px;width:100%;max-height:90vh;overflow-y:auto;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+    .related-item .r-price{font-size:13px;font-weight:700;color:#6c3cff;margin-top:2px}
+
+    @media (min-width:900px){
+      .detail-container{max-width:1100px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px;align-items:start;padding-bottom:30px;margin:20px auto;border-radius:16px;box-shadow:0 0 30px rgba(0,0,0,.08)}
+      .detail-container .detail-header{grid-column:1/-1}
+      .detail-container .gallery-slider{grid-column:1;grid-row:2;border-radius:16px;margin:20px 0 0 24px;width:calc(100% - 24px)}
+      .detail-container .thumbnail-strip{grid-column:1;grid-row:3;border-bottom:0;padding:10px 0 0 24px}
+      .detail-container .detail-info{grid-column:2;grid-row:2 / span 2;padding:24px 28px 0 0}
+      .detail-container .pack-section,.detail-container .related-section{grid-column:1/-1;padding:20px 24px}
+      .detail-container .related-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+    }
+
+    .address-overlay,.login-overlay,.qrpay-overlay,.legal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:3000;display:none;justify-content:center;align-items:center;padding:16px;backdrop-filter:blur(4px)}
+    .login-overlay{z-index:7000}.qrpay-overlay{z-index:6000}.legal-overlay{z-index:9500}
+    .address-overlay.active,.login-overlay.active,.qrpay-overlay.active,.legal-overlay.active{display:flex}
+    .address-modal,.login-modal,.qrpay-modal,.legal-modal{background:#fff;border-radius:24px;max-width:440px;width:100%;max-height:90vh;overflow-y:auto;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+    .legal-modal{max-width:680px;line-height:1.65;color:#333;font-size:14px}
+    .legal-modal h3{color:#6c3cff;margin:14px 0 6px;font-size:16px}
     .modal-header,.qrpay-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
     .modal-close,.qrpay-close{background:#f3f4f6;border:0;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer}
     .form-group{margin-bottom:14px}
@@ -191,8 +234,6 @@
     .auth-toggle button{flex:1;padding:10px;border:0;background:0;font-weight:700;color:#6b7280;border-radius:9px;cursor:pointer}
     .auth-toggle button.active{background:#fff;color:#6c3cff;box-shadow:0 1px 4px rgba(0,0,0,.1)}
     .auth-form{display:none}.auth-form.active{display:block}
-    .switch-link{text-align:center;margin-top:14px;font-size:13px;color:#666}
-    .switch-link span{color:#6c3cff;font-weight:700;cursor:pointer}
     .gamereq-overlay{position:fixed;inset:0;background:#f5f5f7;z-index:5000;display:none;flex-direction:column}
     .gamereq-overlay.active{display:flex}
     .gamereq-head{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#fff;border-bottom:1px solid #eee}
@@ -205,23 +246,53 @@
     .qrpay-file-btn{background:#6c3cff;color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px}
     .qrpay-input{width:100%;padding:12px;border:2px solid #e8e8eb;border-radius:12px;font-size:16px}
     .review-body,.payment-body,.order-detail-body{padding:16px}
-    .review-offer-banner,.payment-offer-banner{background:#f0ecff;border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;justify-content:space-between;border:1px solid #d4ccff}
-    .review-product-card,.order-product-card{display:flex;gap:14px;background:#fafafc;border-radius:16px;padding:14px;border:1px solid #eee;margin-bottom:14px}
-    .review-product-card .img,.order-product-card .img{width:72px;height:72px;border-radius:12px;background:#e8e8eb;overflow:hidden;display:flex;align-items:center;justify-content:center}
-    .review-product-card .img img,.order-product-card .img img{width:100%;height:100%;object-fit:contain}
+    .review-offer-banner{background:#f0ecff;border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;justify-content:space-between;border:1px solid #d4ccff}
+    .review-product-card{display:flex;gap:14px;background:#fafafc;border-radius:16px;padding:14px;border:1px solid #eee;margin-bottom:14px}
+    .review-product-card .img{width:72px;height:72px;border-radius:12px;background:#e8e8eb;overflow:hidden;display:flex;align-items:center;justify-content:center}
+    .review-product-card .img img{width:100%;height:100%;object-fit:contain}
     .payment-method-card{background:#fafafc;border-radius:16px;border:2px solid #e8e8eb;padding:14px;margin-bottom:12px;cursor:pointer}
     .payment-method-card.active{border-color:#6c3cff;background:#f0ecff}
     .payment-method-card .method-row{display:flex;justify-content:space-between;font-weight:700}
-    .payment-price-details .row,.review-price-details .row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
-    .payment-price-details .row.total,.review-price-details .row.total{font-weight:800;font-size:17px;border-top:1px solid #eee;padding-top:10px}
+    .payment-price-details .row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
+    .payment-price-details .row.total{font-weight:800;font-size:17px;border-top:1px solid #eee;padding-top:10px}
     .order-meta{padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
     .order-status-badge{margin-left:auto;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;background:#fff3cd;color:#856404}
-    .nf{margin-top:24px;background:linear-gradient(160deg,#150d2e 0%,#2a1566 55%,#3b1d99 100%);color:#fff;padding:32px 16px 0}
-    .nf-inner{max-width:1200px;margin:0 auto;text-align:center}
-    .nf-brand b{font-size:32px;font-weight:900}.nf-brand span{color:#b79cff}
-    .nf-links{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:16px 0}
-    .nf-links button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;padding:7px 14px;border-radius:20px;cursor:pointer;font-size:13px;font-weight:600}
-    .nf-bottom{background:#0a0618;margin:20px -16px 0;padding:14px 16px 85px;font-size:13px;color:#d8ccff;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+    /* ===== FULL RICH FOOTER (Screenshot 3 Exact Style) ===== */
+    .nf{margin-top:calc(clamp(80px,10vh,120px) * -1 + 24px);background:linear-gradient(160deg,#150d2e 0%,#2a1566 55%,#3b1d99 100%);color:#fff;padding:clamp(28px,5vh,48px) max(16px,4vw) 0;position:relative;overflow:hidden}
+    .nf::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(124,77,255,.35),transparent 70%);top:-160px;right:-120px;pointer-events:none}
+    .nf-inner{max-width:1200px;margin:0 auto;position:relative}
+    .nf-social{display:flex;justify-content:center;gap:clamp(8px,1.5vw,14px);flex-wrap:wrap;margin-bottom:clamp(20px,4vh,34px)}
+    .nf-social button{width:clamp(40px,5vw,52px);height:clamp(40px,5vw,52px);border-radius:50%;border:0;background:#fff;color:#1a1033;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s,background .2s,color .2s}
+    .nf-social button:hover{transform:translateY(-3px);background:#6c3cff;color:#fff}
+    .nf-social svg{width:55%;height:55%;fill:currentColor}
+    .nf-cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,4vw,50px);align-items:start}
+    .nf-col h3{font-size:clamp(15px,2vw,22px);letter-spacing:.5px;text-align:center;margin-bottom:clamp(14px,2.5vh,22px);font-weight:800}
+    .nf-col h3 span{color:#b79cff}
+    .nf-links{display:grid;grid-template-columns:1fr 1fr;gap:10px clamp(10px,2vw,28px);max-width:420px;margin:0 auto}
+    .nf-links button{background:none;border:0;color:#fff;text-align:left;font-size:clamp(12px,1.2vw,15px);font-weight:600;cursor:pointer;padding:3px 0;transition:color .2s,transform .2s}
+    .nf-links button:hover{color:#c9b6ff;transform:translateX(3px)}
+    .nf-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:520px;margin:0 auto}
+    .nf-pills button{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.55);color:#fff;border-radius:30px;padding:clamp(6px,1vh,9px) clamp(12px,1.6vw,18px);font-size:clamp(11px,1.1vw,14px);font-weight:700;letter-spacing:.3px;cursor:pointer;transition:background .2s,border-color .2s}
+    .nf-pills button:hover{background:#6c3cff;border-color:#6c3cff}
+    .nf-contact{display:flex;justify-content:center;gap:clamp(14px,3vw,28px);flex-wrap:wrap;margin-top:clamp(16px,3vh,26px)}
+    .nf-contact button{background:none;border:0;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(10px,1vw,12px);font-weight:700;letter-spacing:.4px}
+    .nf-contact i{font-style:normal;width:clamp(44px,5vw,58px);height:clamp(44px,5vw,58px);border-radius:50%;background:#0d0820;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,2.2vw,24px);transition:background .2s,transform .2s}
+    .nf-contact button:hover i{background:#6c3cff;transform:translateY(-3px)}
+    .nf-brand{text-align:center;margin:clamp(22px,4vh,36px) 0 clamp(16px,3vh,26px)}
+    .nf-brand b{display:block;font-size:clamp(28px,4.5vw,46px);font-weight:900;letter-spacing:1px}
+    .nf-brand b span{color:#b79cff}
+    .nf-brand p{font-size:clamp(12px,1.2vw,15px);color:#d8ccff;margin-top:4px}
+    .nf-badges{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.14);padding-top:clamp(16px,3vh,24px)}
+    .nf-badges .grp{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    .nf-badges .pill{border:1.5px solid rgba(255,255,255,.55);border-radius:30px;padding:7px clamp(10px,1.4vw,16px);font-size:clamp(10px,1vw,13px);font-weight:700;letter-spacing:.4px}
+    .nf-badges .pay{border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:6px 10px;font-size:clamp(10px,1vw,12px);font-weight:800;color:#e4daff;background:rgba(255,255,255,.05)}
+    .nf-bottom{position:relative;margin-top:clamp(16px,3vh,24px);background:#0a0618;margin-left:calc(max(16px,4vw) * -1);margin-right:calc(max(16px,4vw) * -1);width:auto;padding:14px max(16px,4vw) clamp(90px,12vh,130px);display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;font-size:clamp(11px,1.1vw,14px);color:#e4daff}
+    .nf-bottom b{color:#fff}
+    .detail-overlay .nf{margin:20px 0 -70px}
+    .detail-overlay .nf .nf-bottom{padding-bottom:14px}
+    @media (min-width:769px){.detail-overlay .nf{margin:20px -40px -80px}}
+    @media (max-width:700px){.nf-cols{grid-template-columns:1fr}.nf-badges{justify-content:center}.nf-bottom{justify-content:center;text-align:center}}
   </style>
 </head>
 <body>
@@ -237,13 +308,14 @@
       <button class="side-menu-item" onclick="closeMenu(); navigateTo('home')"><span>🏠</span> Home</button>
       <button class="side-menu-item" onclick="closeMenu(); navigateTo('orders')"><span>📦</span> Orders<span class="badge" id="sideOrderCount">0</span></button>
       <button class="side-menu-item" onclick="closeMenu(); navigateTo('account')"><span>👤</span> Account</button>
-      <button class="side-menu-item" onclick="closeMenu(); openSellModal()"><span>➕</span> Add Product</button>
       <button class="side-menu-item" onclick="closeMenu(); openDrawer('wishlist')"><span>❤️</span> Wishlist<span class="badge" id="sideWishlistCount">0</span></button>
       <button class="side-menu-item" onclick="closeMenu(); openDrawer('cart')"><span>🛒</span> Cart<span class="badge" id="sideCartCount">0</span></button>
       <button class="side-menu-item" onclick="closeMenu(); navigateTo('deals')"><span>🔥</span> Deals</button>
       <div class="side-menu-divider"></div>
-      <button class="side-menu-item" onclick="closeMenu(); navigateTo('contact')"><span>📞</span> Contact Us</button>
-      <button class="side-menu-item" onclick="closeMenu(); navigateTo('about')"><span>ℹ️</span> About Us</button>
+      <button class="side-menu-item" onclick="closeMenu(); openLegal('contact')"><span>📞</span> Contact Us</button>
+      <button class="side-menu-item" onclick="closeMenu(); openLegal('about')"><span>ℹ️</span> About Us</button>
+      <button class="side-menu-item" onclick="closeMenu(); openLegal('privacy')"><span>🔒</span> Privacy Policy</button>
+      <button class="side-menu-item" onclick="closeMenu(); openLegal('terms')"><span>📜</span> Terms of Service</button>
     </div>
     <div class="side-menu-footer"><p>NOVORA — Smart Shopping</p></div>
   </div>
@@ -261,9 +333,8 @@
   <header id="mainHeader">
     <div class="header-main">
       <button class="menu" id="menuBtn" onclick="toggleMenu()">☰</button>
-      <div class="logo" onclick="navigateTo('home')" style="cursor:pointer">NOV<span>ORA</span></div>
+      <div class="logo" onclick="navigateTo('home')">NOV<span>ORA</span></div>
       <div class="account">
-        <button class="header-btn" onclick="openSellModal()" title="Add Product" style="font-size:20px;">➕</button>
         <button class="header-btn" onclick="openDrawer('wishlist')">♡<span class="wishlist-number" id="headerWishlistCount">0</span></button>
         <button class="header-btn" onclick="openDrawer('cart')">🛒<span class="cart-number" id="headerCartCount">0</span></button>
       </div>
@@ -295,11 +366,11 @@
 
   <div id="pageContent"></div>
 
-  <!-- PC Requirement Checker Modal -->
+  <!-- Inline PC Game Checker Overlay -->
   <div class="gamereq-overlay" id="gameReqOverlay">
     <div class="gamereq-head">
       <button class="back-btn" onclick="closeGameReq()">←</button>
-      <span style="font-size:19px;font-weight:800;">🎮 Check Your PC</span>
+      <span style="font-size:19px;font-weight:800;">🎮 Check Your PC Requirements</span>
     </div>
     <iframe id="gameReqFrame" title="PC requirement checker"></iframe>
     <div class="gamereq-foot"><button class="continue-btn" id="gameReqContinueBtn" onclick="gameReqContinue()">Continue to Payment</button></div>
@@ -454,7 +525,18 @@
     </div>
   </div>
 
-  <!-- Product Detail Overlay -->
+  <!-- Razorpay Legal Policy Modal -->
+  <div class="legal-overlay" id="legalOverlay" onclick="if(event.target===this)closeLegal()">
+    <div class="legal-modal">
+      <div class="modal-header">
+        <h2 id="legalTitle">Policy</h2>
+        <button class="modal-close" onclick="closeLegal()">✕</button>
+      </div>
+      <div id="legalBody"></div>
+    </div>
+  </div>
+
+  <!-- Product Detail Overlay (Screenshot 1 & 3 Exact Features) -->
   <div class="detail-overlay" id="detailOverlay">
     <div class="detail-container">
       <div class="detail-header">
@@ -485,6 +567,19 @@
           <h4>📝 About this product</h4>
           <p id="dDesc"></p>
         </div>
+
+        <!-- Perks Bar (Screenshot 1) -->
+        <div class="detail-perks-wrap" id="dPerks">
+          <button type="button" class="perks-arrow left" id="dPerksLeft" onclick="perksScroll(-1)">‹</button>
+          <div class="detail-perks" id="dPerksRow" onscroll="perksArrows()">
+            <div class="perk"><i>⏱️</i><span id="dPerkCancel">Cancellation upto 24hrs</span></div>
+            <div class="perk" id="dPerkReturn" onclick="perkReturnClick()"><i id="dPerkReturnIcon">↩️</i><span id="dPerkReturnText">7-Day Return</span></div>
+            <div class="perk"><i>💵</i><span>Cash on Delivery</span></div>
+          </div>
+          <button type="button" class="perks-arrow right" id="dPerksRight" onclick="perksScroll(1)">›</button>
+          <div class="perk-note" id="dPerkNote"></div>
+        </div>
+
         <div class="detail-actions">
           <button class="buy" onclick="buyNowDetail()">Buy Now</button>
           <button class="wish" onclick="toggleWishlistDetail()">♡</button>
@@ -499,11 +594,20 @@
         </div>
         <button class="detail-share-btn" onclick="shareCurrentProduct()">🔗 Share Product</button>
       </div>
+
+      <!-- How we Pack & Deliver Section (Screenshot 1) -->
+      <div class="pack-section" id="dPackSection">
+        <h4 id="dPackTitle">How we Pack &amp; Deliver your order</h4>
+        <div class="pack-grid" id="dPackGrid"></div>
+      </div>
+
+      <!-- Similar Products Grid (Screenshot 1 & 3) -->
       <div class="related-section">
         <h4>🔗 Similar Products</h4>
         <div class="related-grid" id="dSimilar"></div>
       </div>
     </div>
+    <div id="detailFooterHost"></div>
   </div>
 
   <!-- Bottom Navigation -->
@@ -516,9 +620,6 @@
   <div class="toast" id="toast">Done</div>
 
   <script>
-    // =========================================================================
-    // REPLACE WITH YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL
-    // =========================================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3hBLSOW5rif3vvGZoYAJRjYjUNqsnKMwbq5mDm9rz5OztMeV9a-Rob0SpUqVdCmgXeg/exec";
 
     const currencySymbols = { INR: "₹", USD: "$", PKR: "Rs", GBP: "£", CAD: "C$", AUD: "A$", EUR: "€", AED: "د.إ", SGD: "S$" };
@@ -572,14 +673,131 @@
       t._tm = setTimeout(() => t.classList.remove("show"), 2500);
     }
 
-    function isAge18Confirmed() {
-      return sessionStorage.getItem("novora_age18") === "1";
+    // ==================== FULL FOOTER & RAZORPAY LEGAL PAGES ====================
+    function footerHTML() {
+      const ic = {
+        instagram: '<svg viewBox="0 0 24 24"><path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8A3.6 3.6 0 0 0 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6A3.6 3.6 0 0 0 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>',
+        facebook: '<svg viewBox="0 0 24 24"><path d="M13.5 22v-8.2h2.8l.4-3.3h-3.2V8.4c0-.9.3-1.6 1.6-1.6h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.3h2.8V22h3.4z"/></svg>',
+        x: '<svg viewBox="0 0 24 24"><path d="M17.8 3h3l-6.6 7.5L22 21h-6.1l-4.8-6.2L5.6 21h-3l7.1-8L2 3h6.2l4.3 5.7L17.8 3zm-1 16.2h1.7L7.3 4.7H5.5l11.3 14.5z"/></svg>',
+        youtube: '<svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg>',
+        telegram: '<svg viewBox="0 0 24 24"><path d="M21.9 4.3 18.7 19.6c-.2 1-.9 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.7-7.9c.4-.3-.1-.5-.6-.2L6.7 13.4 2.1 12c-1-.3-1-1 .2-1.5L20.4 3.5c.8-.3 1.6.2 1.5.8z"/></svg>'
+      };
+      return `
+        <footer class="nf">
+          <div class="nf-inner">
+            <div class="nf-social">
+              ${['instagram','facebook','x','youtube','telegram'].map(k => `<button aria-label="${k}" onclick="openLegal('contact')">${ic[k]}</button>`).join('')}
+            </div>
+            <div class="nf-cols">
+              <div class="nf-col">
+                <h3><span>♥</span> INFORMATION <span>♥</span></h3>
+                <div class="nf-links">
+                  <button onclick="openLegal('about')">About Us</button>
+                  <button onclick="openLegal('contact')">Contact Us</button>
+                  <button onclick="closeDetail();navigateTo('deals')">Discounts &amp; Deals</button>
+                  <button onclick="closeDetail();navigateTo('orders')">My Orders</button>
+                  <button onclick="closeDetail();navigateTo('account')">My Account</button>
+                  <button onclick="openLegal('privacy')">Privacy Policy</button>
+                  <button onclick="openLegal('terms')">Terms of Service</button>
+                  <button onclick="openLegal('refund')">Refund Policy</button>
+                </div>
+              </div>
+              <div class="nf-col">
+                <h3><span>★</span> CUSTOMER CENTER <span>★</span></h3>
+                <div class="nf-pills">
+                  <button onclick="openLegal('faq')">FAQ’s</button>
+                  <button onclick="closeDetail();navigateTo('orders')">TRACK ORDER</button>
+                  <button onclick="openLegal('contact')">CALL US</button>
+                  <button onclick="openLegal('contact')">EMAIL US</button>
+                  <button onclick="openLegal('contact')">LIVE CHAT</button>
+                  <button onclick="openLegal('refund')">RETURNS &amp; EXCHANGE</button>
+                  <button onclick="closeDetail();navigateTo('orders')">CANCEL MY ORDER</button>
+                </div>
+                <div class="nf-contact">
+                  <button onclick="openLegal('contact')"><i>✉️</i>EMAIL</button>
+                  <button onclick="openLegal('contact')"><i>📞</i>CALL US</button>
+                  <button onclick="openLegal('contact')"><i>💬</i>LIVE CHAT</button>
+                  <button onclick="openLegal('contact')"><i>🟢</i>WHATSAPP</button>
+                </div>
+              </div>
+            </div>
+            <div class="nf-brand"><b>NOV<span>ORA</span></b><p>Smart Shop • Better prices, every day</p></div>
+            <div class="nf-badges">
+              <div class="grp"><span class="pill">🔒 SECURE PAYMENT</span><span class="pill">🚚 FAST DELIVERY</span><span class="pill">↩️ EASY RETURNS</span></div>
+              <div class="grp"><span class="pay">UPI</span><span class="pay">CARD</span><span class="pay">NET BANKING</span><span class="pay">WALLET</span><span class="pay">₹ COD</span></div>
+            </div>
+          </div>
+          <div class="nf-bottom"><span>© ${new Date().getFullYear()} <b>NOVORA</b>. All rights reserved.</span><span><b>By Indians 🇮🇳</b> &nbsp;|&nbsp; For Indians</span></div>
+        </footer>`;
     }
+
+    function openLegal(type) {
+      const titles = {
+        privacy: "🔒 Privacy Policy",
+        terms: "📜 Terms & Conditions",
+        refund: "↩️ Refund & Cancellation Policy",
+        contact: "📞 Contact Us",
+        about: "ℹ️ About NOVORA",
+        faq: "❓ Frequently Asked Questions"
+      };
+      const content = {
+        privacy: `
+          <p>At <strong>NOVORA</strong>, we are committed to protecting your personal information and financial privacy.</p>
+          <h3>1. Information We Collect</h3>
+          <p>We collect your Name, Email Address, Mobile Number, Delivery State/Address, and Transaction Reference IDs solely to fulfill your product orders and digital game deliveries.</p>
+          <h3>2. Payment Security</h3>
+          <p>All online payments are processed securely via PCI-DSS compliant payment gateways (Razorpay) and verified UPI transfers. We never store your credit/debit card numbers, CVV, or banking passwords on our servers.</p>
+          <h3>3. Data Sharing</h3>
+          <p>We do not sell, rent, or trade your personal data to third parties. Information is shared only with authorized delivery and payment partners strictly for completing your purchase.</p>
+        `,
+        terms: `
+          <p>Welcome to <strong>NOVORA</strong>. By accessing our platform or placing an order, you agree to the following terms:</p>
+          <h3>1. Eligibility & Account Responsibility</h3>
+          <p>Users must be 18 years or older to access restricted adult categories. You are responsible for maintaining the confidentiality of your account credentials.</p>
+          <h3>2. Orders & Pricing</h3>
+          <p>All prices are listed in INR (with live currency conversion estimates for international viewers). NOVORA reserves the right to cancel orders in case of incorrect pricing, stock unavailability, or invalid/duplicate UTR submissions.</p>
+          <h3>3. Digital Products & Games</h3>
+          <p>Digital game links and service contacts are licensed strictly for personal use. Unauthorized redistribution or chargeback fraud will result in permanent account suspension.</p>
+        `,
+        refund: `
+          <p><strong>NOVORA</strong> strives to ensure a transparent refund and cancellation experience across physical and digital categories:</p>
+          <h3>1. Order Cancellation</h3>
+          <p>Physical product orders can be cancelled within 24 hours of placement (prior to dispatch). Once cancelled, verified prepaid amounts are credited back to your NOVORA Wallet within 24 hours.</p>
+          <h3>2. Physical Returns & Exchange</h3>
+          <p>Eligible physical items (Toys & Accessories) carry a 7-Day Return window if delivered damaged or defective, provided the tamper-evident seal is intact.</p>
+          <h3>3. Digital Games & Instant Contact Unlocks</h3>
+          <p>Once digital game access links or verified service contact numbers are unlocked, sales are final and non-refundable. In case of a duplicate payment error, contact support within 48 hours for a full refund to your original payment source within 5–7 business days.</p>
+        `,
+        contact: `
+          <p>Need assistance with your order, wallet top-up, or product inquiry? Reach our support desk:</p>
+          <h3>Customer Support Details</h3>
+          <p><strong>Brand Name:</strong> NOVORA Smart Shop<br>
+          <strong>Support Email:</strong> support@novora.com<br>
+          <strong>Operating Hours:</strong> Monday to Saturday, 10:00 AM – 8:00 PM IST<br>
+          <strong>Location:</strong> India</p>
+          <p>For faster resolution, please include your <strong>Order ID</strong> or <strong>Payment Reference ID</strong> when contacting us.</p>
+        `,
+        about: `
+          <p><strong>NOVORA</strong> is a modern multi-category shopping platform built by Indians, for Indians—bringing curated physical products, lifestyle services, and PC digital games together with transparent pricing and instant wallet checkout.</p>
+        `,
+        faq: `
+          <h3>How do I add money to my NOVORA Wallet?</h3>
+          <p>Go to <strong>Account → My Wallet</strong>, enter an amount (minimum ₹100), and pay securely via UPI, Card, or Net Banking.</p>
+          <h3>How do I check if a PC game will run on my computer?</h3>
+          <p>Click the <strong>🖥️ Game Checker</strong> button on any game card to test your GPU, CPU, and RAM for estimated FPS before buying.</p>
+        `
+      };
+      document.getElementById("legalTitle").textContent = titles[type] || "Information";
+      document.getElementById("legalBody").innerHTML = content[type] || "";
+      document.getElementById("legalOverlay").classList.add("active");
+    }
+    function closeLegal() { document.getElementById("legalOverlay").classList.remove("active"); }
+
+    function isAge18Confirmed() { return sessionStorage.getItem("novora_age18") === "1"; }
 
     function askAge18(onYes, onNo) {
       if (isAge18Confirmed()) { onYes(); return; }
       const ov = document.createElement("div");
-      ov.id = "ageGateOv";
       ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;";
       ov.innerHTML = `
         <div style="background:#fff;border-radius:20px;max-width:360px;width:100%;padding:26px;text-align:center;">
@@ -592,16 +810,8 @@
           </div>
         </div>`;
       document.body.appendChild(ov);
-      document.getElementById("ageYesBtn").onclick = () => {
-        sessionStorage.setItem("novora_age18", "1");
-        siteDenied = false;
-        ov.remove();
-        onYes();
-      };
-      document.getElementById("ageNoBtn").onclick = () => {
-        ov.remove();
-        if (onNo) onNo();
-      };
+      document.getElementById("ageYesBtn").onclick = () => { sessionStorage.setItem("novora_age18", "1"); siteDenied = false; ov.remove(); onYes(); };
+      document.getElementById("ageNoBtn").onclick = () => { ov.remove(); if (onNo) onNo(); };
     }
 
     async function loadStoreData() {
@@ -741,7 +951,78 @@
       showToast(res.length + " products found");
     }
 
-    // ==================== BUY & CHECKOUT FLOW ====================
+    // ==================== INLINE PC GAME CHECKER ====================
+    function openGameChecker(id) {
+      const p = productDB.find(x => Number(x.id) === Number(id));
+      if (p) openGameReq(p, true);
+    }
+
+    function openGameReq(product, checkerOnly) {
+      document.getElementById("gameReqOverlay").classList.toggle("checker-only", !!checkerOnly);
+      document.getElementById("gameReqContinueBtn").textContent = Number(product.price) > 0 ? "Continue to Payment" : "Open Telegram";
+      const frame = document.getElementById("gameReqFrame");
+      const gName = String(product.name || "this game").replace(/</g, "&lt;");
+      frame.removeAttribute("src");
+      frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+      <style>
+        body{margin:0;font-family:system-ui,sans-serif;background:#f5f5f7;color:#171717;padding:20px}
+        .box{max-width:760px;margin:0 auto;background:#fff;border-radius:16px;padding:22px;border:1px solid #e5e7eb}
+        h2{margin:0 0 6px;color:#6c3cff} p{color:#555;font-size:14px;margin:0 0 16px}
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+        @media(max-width:600px){.grid{grid-template-columns:1fr}}
+        label{display:block;font-size:12px;font-weight:700;color:#666;margin-bottom:5px;text-transform:uppercase}
+        select{width:100%;padding:11px;border-radius:10px;border:2px solid #dedee5;font-size:14px;background:#fafafc}
+        .res{margin-top:18px;padding:16px;border-radius:14px;background:#f0ecff;border:1px solid #d4ccff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+        .fps{background:#1b8c4a;color:#fff;padding:6px 14px;border-radius:20px;font-weight:700;font-size:13px}
+      </style></head><body>
+      <div class="box">
+        <h2>Can I Run ${gName}?</h2>
+        <p>Select your PC hardware specs below to estimate FPS and compatibility.</p>
+        <div class="grid">
+          <div><label>Target Quality</label><select id="tg" onchange="calc()"><option value="45">1080p Low (30-60 FPS)</option><option value="60" selected>1080p High (60 FPS)</option><option value="85">1440p High</option><option value="120">4K Ultra</option></select></div>
+          <div><label>Graphics Card (GPU)</label><select id="gpu" onchange="calc()"><option value="200">RTX 4090 (24GB)</option><option value="156">RTX 4080 (16GB)</option><option value="120">RTX 4070 Super (12GB)</option><option value="78">RTX 3070 (8GB)</option><option value="58">RTX 4060 (8GB)</option><option value="48" selected>RTX 3060 (12GB)</option><option value="32">RTX 3050 (8GB)</option><option value="20">GTX 1060 / RX 580</option></select></div>
+          <div><label>Processor (CPU)</label><select id="cpu" onchange="calc()"><option value="105">Ryzen 7 7800X3D / i9-14900K</option><option value="85">Ryzen 5 7600X / i5-13600K</option><option value="68" selected>Ryzen 5 5600X / i5-12400F</option><option value="50">Ryzen 5 3600 / i5-10400F</option></select></div>
+          <div><label>System RAM</label><select id="ram" onchange="calc()"><option value="8">8 GB RAM</option><option value="16" selected>16 GB RAM</option><option value="32">32 GB RAM</option><option value="64">64 GB RAM</option></select></div>
+        </div>
+        <div class="res">
+          <div><strong id="vd" style="font-size:17px;color:#1b8c4a">✅ Ready to Play Smoothly</strong><div id="sub" style="font-size:13px;color:#444;margin-top:3px">Your PC meets the requirements for ${gName}.</div></div>
+          <span class="fps" id="fps">Est. ~60-75 FPS</span>
+        </div>
+      </div>
+      <script>
+        function calc(){
+          var t=+document.getElementById('tg').value, g=+document.getElementById('gpu').value, c=+document.getElementById('cpu').value, r=+document.getElementById('ram').value;
+          var score=Math.min(g/t, c/60)*(r<16?0.75:1);
+          var est=Math.max(18, Math.round(60*score));
+          document.getElementById('fps').textContent='Est. ~'+est+'-'+(est+14)+' FPS';
+          var vd=document.getElementById('vd'), sub=document.getElementById('sub');
+          if(score>=0.9){vd.textContent='✅ Ready to Play Smoothly';vd.style.color='#1b8c4a';sub.textContent='Hardware clears target settings comfortably.';}
+          else if(score>=0.65){vd.textContent='⚠️ Playable (Enable DLSS / FSR)';vd.style.color='#d98200';sub.textContent='Lower shadows/textures for stable 60 FPS.';}
+          else{vd.textContent='❌ Below Recommended Specs';vd.style.color='#e5384b';sub.textContent='Try lowering target resolution to 1080p Low.';}
+        }
+        calc();
+      <\/script></body></html>`;
+      document.getElementById("gameReqOverlay").classList.add("active");
+    }
+
+    function closeGameReq() {
+      document.getElementById("gameReqOverlay").classList.remove("active");
+      document.getElementById("gameReqFrame").srcdoc = "";
+    }
+
+    function gameReqContinue() {
+      closeGameReq();
+      proceedGameBuy();
+    }
+
+    function proceedGameBuy() {
+      if (!currentBuyProduct) return;
+      if (Number(currentBuyProduct.price) > 0) openQrPay();
+      else if (publicBundle.freeGamesTelegramLink) window.open(publicBundle.freeGamesTelegramLink, "_blank");
+      else showToast("⚠️ Telegram link not set by admin");
+    }
+
+    // ==================== BUY, CHECKOUT & QR FLOW ====================
     function buyNow(id) {
       const p = productDB.find(x => Number(x.id) === Number(id));
       if (!p) return;
@@ -777,36 +1058,6 @@
       openAddressForm();
     }
 
-    function openGameChecker(id) {
-      const p = productDB.find(x => Number(x.id) === Number(id));
-      if (p) openGameReq(p, true);
-    }
-
-    function openGameReq(product, checkerOnly) {
-      document.getElementById("gameReqOverlay").classList.toggle("checker-only", !!checkerOnly);
-      document.getElementById("gameReqFrame").src = "gamecheck.html?game=" + encodeURIComponent(product.name || "");
-      document.getElementById("gameReqContinueBtn").textContent = Number(product.price) > 0 ? "Continue to Payment" : "Open Telegram";
-      document.getElementById("gameReqOverlay").classList.add("active");
-    }
-
-    function closeGameReq() {
-      document.getElementById("gameReqOverlay").classList.remove("active");
-      document.getElementById("gameReqFrame").src = "about:blank";
-    }
-
-    function gameReqContinue() {
-      closeGameReq();
-      proceedGameBuy();
-    }
-
-    function proceedGameBuy() {
-      if (!currentBuyProduct) return;
-      if (Number(currentBuyProduct.price) > 0) openQrPay();
-      else if (publicBundle.freeGamesTelegramLink) window.open(publicBundle.freeGamesTelegramLink, "_blank");
-      else showToast("⚠️ Telegram link not set by admin");
-    }
-
-    // Personal UPI QR Submit
     let qrProofBase64 = "";
     function openQrPay() {
       qrProofBase64 = "";
@@ -859,6 +1110,7 @@
           proof_base64: qrProofBase64
         });
         closeQrPay();
+        closeDetail();
         showToast("✅ Payment proof submitted! Awaiting admin approval.");
         navigateTo("orders");
       } catch (e) {
@@ -883,15 +1135,6 @@
         pincode: document.getElementById("addrPincode").value.trim(),
         country: "IN"
       };
-      if (editingOrderId) {
-        gsApi({ action: "updateOrderAddress", orderId: editingOrderId, address: addressData }).then(() => {
-          editingOrderId = null;
-          closeAddressForm();
-          showToast("✅ Address updated");
-          navigateTo("orders");
-        });
-        return;
-      }
       closeAddressForm();
       openReview();
     }
@@ -958,6 +1201,7 @@
         const w = await gsApi({ action: "getWallet" });
         if (Number(w.balance) < deduct) {
           closePayment();
+          closeDetail();
           showToast("⚠️ Insufficient wallet balance. Please Add Amount first.");
           navigateTo("account");
           return;
@@ -974,6 +1218,7 @@
           address: addressData
         });
         closePayment();
+        closeDetail();
         showToast("✅ Order placed successfully!");
         navigateTo("orders");
       } catch (e) {
@@ -1039,10 +1284,129 @@
       }
     }
 
+    // ==================== DETAIL PAGE WITH PERKS, PACK/DELIVER & SIMILAR PRODUCTS ====================
+    function perksArrows() {
+      const row = document.getElementById("dPerksRow"); if (!row) return;
+      const l = document.getElementById("dPerksLeft"), r = document.getElementById("dPerksRight");
+      const max = row.scrollWidth - row.clientWidth;
+      if (l) l.classList.toggle("show", row.scrollLeft > 4);
+      if (r) r.classList.toggle("show", max > 4 && row.scrollLeft < max - 4);
+    }
+    function perkReturnClick() {
+      const chip = document.getElementById("dPerkReturn");
+      if (!chip || !chip.classList.contains("perk-btn")) return;
+      const note = document.getElementById("dPerkNote");
+      note.textContent = "Direct unpaid refusal/return at the doorstep is not allowed";
+      note.style.display = note.style.display === "block" ? "none" : "block";
+    }
+    function perksScroll(dir) {
+      document.getElementById("dPerksRow")?.scrollBy({ left: dir * 160, behavior: "smooth" });
+    }
+
+    function openDetail(id) {
+      const dfh = document.getElementById("detailFooterHost");
+      if (dfh && !dfh.firstChild) dfh.innerHTML = footerHTML();
+
+      const p = productDB.find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      if (p.isAdult && !isAge18Confirmed()) { askAge18(() => openDetail(id)); return; }
+
+      currentDetailId = p.id;
+      const cur = userData?.currency || "INR";
+      const sym = currencySymbols[cur] || "₹";
+
+      document.getElementById("dName").textContent = p.name;
+      document.getElementById("dSub").textContent = p.category;
+      document.getElementById("dPrice").textContent = sym + convertPrice(p.price, cur);
+      document.getElementById("dOld").textContent = sym + convertPrice(p.oldPrice, cur);
+      document.getElementById("dOff").textContent = p.discount || "";
+      document.getElementById("dDesc").textContent = p.description || "";
+      document.getElementById("dDescWrap").style.display = p.description ? "" : "none";
+
+      const chkOn = !gameCheckOff.has(String(p.name || "").trim().toLowerCase());
+      document.getElementById("dGameActions").style.display = p.category === "Games" ? "flex" : "none";
+      document.getElementById("dGameCheckBtn").style.display = chkOn ? "" : "none";
+      document.getElementById("dGirlsContact").style.display = p.category === "Girls Service" ? "flex" : "none";
+
+      // Perks Bar (Screenshot 1)
+      document.getElementById("dPerks").style.display = p.category === "Games" ? "none" : "";
+      const isGs = p.category === "Girls Service";
+      document.getElementById("dPerkCancel").textContent = isGs ? "Cancellation upto 2 min" : "Cancellation upto 24hrs";
+      document.getElementById("dPerkReturnIcon").textContent = isGs ? "🚫" : "↩️";
+      document.getElementById("dPerkReturnText").textContent = isGs ? "Doorstep Return" : "7-Day Return";
+      document.getElementById("dPerkReturn").classList.toggle("perk-btn", isGs);
+      document.getElementById("dPerkNote").style.display = "none";
+      setTimeout(perksArrows, 60);
+
+      // Gallery
+      productImages = (Array.isArray(p.images) && p.images.length) ? p.images : [p.image];
+      currentSlideIndex = 0;
+      document.getElementById("sliderContainer").innerHTML = productImages.map(im => `<img src="${im}" onerror="this.style.display='none'">`).join("");
+      document.getElementById("sliderDots").innerHTML = productImages.map((_, i) => `<span class="dot ${i === 0 ? "active" : ""}" onclick="goToSlide(${i})"></span>`).join("");
+      const strip = document.getElementById("thumbnailStrip");
+      strip.style.display = productImages.length > 1 ? "flex" : "none";
+      strip.innerHTML = productImages.map((im, i) => `<img src="${im}" class="${i === 0 ? "active" : ""}" onclick="goToSlide(${i})">`).join("");
+      updateSlider();
+
+      // Pack & Deliver Section (Screenshot 1)
+      const packSec = document.getElementById("dPackSection");
+      const packCfg = p.category === "Toys"
+        ? { folder: "toydeleveryimage", title: "How we Pack & Deliver your order", names: ["d1", "d2", "d3", "d4"] }
+        : (p.category === "Girls Service"
+          ? { folder: "gsdeleeryimage", title: "Your Order Delivery Process", names: ["gs1", "gs2", "gs3"] }
+          : null);
+      packSec.style.display = packCfg ? "block" : "none";
+      if (packCfg) {
+        document.getElementById("dPackTitle").textContent = packCfg.title;
+        const grid = document.getElementById("dPackGrid");
+        grid.classList.toggle("pack-3", packCfg.names.length === 3);
+        grid.innerHTML = packCfg.names.map((n, i) =>
+          `<div class="pack-item"><img data-pack="${n}" alt="Step ${i + 1}" loading="lazy"><span>${i + 1}</span></div>`
+        ).join("");
+        const exts = ["jpg", "jpeg", "png", "webp"];
+        grid.querySelectorAll("img[data-pack]").forEach(im => {
+          const n = im.dataset.pack; let i = 0;
+          im.onerror = () => { i++; if (i < exts.length) im.src = "images/" + packCfg.folder + "/" + n + "." + exts[i]; else im.parentElement.style.display = "none"; };
+          im.src = "images/" + packCfg.folder + "/" + n + "." + exts[0];
+        });
+      }
+
+      // Similar Products Grid (Screenshot 1 & 3)
+      const similar = productDB
+        .filter(x => Number(x.id) !== Number(p.id) && String(x.category).toLowerCase() === String(p.category).toLowerCase() && !!x.isAdult === !!p.isAdult)
+        .slice(0, 24);
+      document.getElementById("dSimilar").innerHTML = similar.map(x => `
+        <div class="related-item" onclick="openDetail(${x.id})">
+          <img src="${x.image}" alt="${x.name}" loading="lazy" onerror="this.style.display='none'">
+          <div class="r-name">${x.name}</div>
+          <div class="r-price">${sym}${convertPrice(x.price, cur)}</div>
+        </div>`).join("");
+
+      document.getElementById("detailOverlay").classList.add("active");
+    }
+
+    function closeDetail() { document.getElementById("detailOverlay").classList.remove("active"); }
+    function updateSlider() {
+      document.getElementById("sliderContainer").style.transform = `translateX(-${currentSlideIndex * 100}%)`;
+      document.querySelectorAll(".slider-dots .dot").forEach((d, i) => d.classList.toggle("active", i === currentSlideIndex));
+      document.querySelectorAll(".thumbnail-strip img").forEach((t, i) => t.classList.toggle("active", i === currentSlideIndex));
+    }
+    function slideGallery(d) {
+      if (productImages.length <= 1) return;
+      currentSlideIndex = (currentSlideIndex + d + productImages.length) % productImages.length;
+      updateSlider();
+    }
+    function goToSlide(i) { currentSlideIndex = i; updateSlider(); }
+    function buyNowDetail() { if (currentDetailId) buyNow(currentDetailId); }
+    function toggleWishlistDetail() { if (currentDetailId) toggleWishlist(currentDetailId); }
+    function shareCurrentProduct() {
+      navigator.clipboard?.writeText(window.location.href);
+      showToast("🔗 Product link copied!");
+    }
+
     // ==================== AUTH, CART, WISHLIST & PAGES ====================
     function openLoginModal() { document.getElementById("loginOverlay").classList.add("active"); }
     function closeLoginModal() { document.getElementById("loginOverlay").classList.remove("active"); }
-
     function switchLoginTab(tab) {
       document.getElementById("loginTabBtn").classList.toggle("active", tab === "login");
       document.getElementById("signupTabBtn").classList.toggle("active", tab === "signup");
@@ -1053,25 +1417,13 @@
     async function handleLoginModal(e) {
       e.preventDefault();
       try {
-        const d = await gsApi({
-          action: "login",
-          emailPhone: document.getElementById("loginEmailPhoneModal").value.trim(),
-          password: document.getElementById("loginPasswordModal").value
-        });
-        userData = d.user;
-        isLoggedIn = true;
+        const d = await gsApi({ action: "login", emailPhone: document.getElementById("loginEmailPhoneModal").value.trim(), password: document.getElementById("loginPasswordModal").value });
+        userData = d.user; isLoggedIn = true;
         localStorage.setItem("novora_user", JSON.stringify(userData));
-        closeLoginModal();
-        showToast("✅ Welcome back " + userData.name);
+        closeLoginModal(); showToast("✅ Welcome back " + userData.name);
         await loadStoreData();
-        if (pendingBuyProductId) {
-          const pid = pendingBuyProductId;
-          pendingBuyProductId = null;
-          buyNow(pid);
-        }
-      } catch (err) {
-        showToast("❌ " + err.message);
-      }
+        if (pendingBuyProductId) { const pid = pendingBuyProductId; pendingBuyProductId = null; buyNow(pid); }
+      } catch (err) { showToast("❌ " + err.message); }
     }
 
     async function handleSignupModal(e) {
@@ -1086,72 +1438,44 @@
           state: document.getElementById("signupStateModal").value,
           password: document.getElementById("signupPasswordModal").value
         });
-        userData = d.user;
-        isLoggedIn = true;
+        userData = d.user; isLoggedIn = true;
         localStorage.setItem("novora_user", JSON.stringify(userData));
-        closeLoginModal();
-        showToast("🎉 Account created!");
+        closeLoginModal(); showToast("🎉 Account created!");
         await loadStoreData();
-      } catch (err) {
-        showToast("❌ " + err.message);
-      }
+      } catch (err) { showToast("❌ " + err.message); }
     }
 
     function logoutUser() {
-      userData = null;
-      isLoggedIn = false;
+      userData = null; isLoggedIn = false;
       localStorage.removeItem("novora_user");
-      cartItems = [];
-      wishlistItems = [];
-      updateCartCount();
-      updateWishlistCount();
+      cartItems = []; wishlistItems = [];
+      updateCartCount(); updateWishlistCount();
       showToast("👋 Logged out");
       navigateTo("home");
     }
 
-    async function loadUserCart() {
-      const d = await gsApi({ action: "getCart" });
-      cartItems = d.cart || [];
-      updateCartCount();
-    }
-
+    async function loadUserCart() { const d = await gsApi({ action: "getCart" }); cartItems = d.cart || []; updateCartCount(); }
     async function addToCart(id) {
       if (!isLoggedIn) { openLoginModal(); return; }
       const p = productDB.find(x => Number(x.id) === Number(id));
       if (!p) return;
-      await gsApi({
-        action: "addCart", product_id: p.id, product_name: p.name,
-        price: p.price, oldPrice: p.oldPrice, discount: p.discount,
-        image: p.image, emoji: p.emoji, category: p.category
-      });
-      await loadUserCart();
-      showToast("Added to cart 🛒");
+      await gsApi({ action: "addCart", product_id: p.id, product_name: p.name, price: p.price, oldPrice: p.oldPrice, discount: p.discount, image: p.image, emoji: p.emoji, category: p.category });
+      await loadUserCart(); showToast("Added to cart 🛒");
     }
 
-    async function loadUserWishlist() {
-      const d = await gsApi({ action: "getWishlist" });
-      wishlistItems = d.wishlist || [];
-      updateWishlistCount();
-    }
-
+    async function loadUserWishlist() { const d = await gsApi({ action: "getWishlist" }); wishlistItems = d.wishlist || []; updateWishlistCount(); }
     async function toggleWishlist(id) {
       if (!isLoggedIn) { openLoginModal(); return; }
       const p = productDB.find(x => Number(x.id) === Number(id));
       if (!p) return;
-      await gsApi({
-        action: "toggleWishlist", product_id: p.id, product_name: p.name,
-        price: p.price, oldPrice: p.oldPrice, discount: p.discount,
-        image: p.image, emoji: p.emoji, category: p.category
-      });
-      await loadUserWishlist();
-      renderProducts(getHomeProducts());
+      await gsApi({ action: "toggleWishlist", product_id: p.id, product_name: p.name, price: p.price, oldPrice: p.oldPrice, discount: p.discount, image: p.image, emoji: p.emoji, category: p.category });
+      await loadUserWishlist(); renderProducts(getHomeProducts());
     }
 
     function updateCartCount() {
       document.getElementById("headerCartCount").textContent = cartItems.length;
       document.getElementById("sideCartCount").textContent = cartItems.length;
     }
-
     function updateWishlistCount() {
       document.getElementById("headerWishlistCount").textContent = wishlistItems.length;
       document.getElementById("sideWishlistCount").textContent = wishlistItems.length;
@@ -1162,33 +1486,21 @@
       const items = type === "wishlist" ? wishlistItems : cartItems;
       document.getElementById("drawerTitle").innerHTML = `${type === "wishlist" ? "❤️ Wishlist" : "🛒 Cart"} <span>(${items.length})</span>`;
       const body = document.getElementById("drawerBody");
-      if (!items.length) {
-        body.innerHTML = `<div class="drawer-empty"><span>${type === "wishlist" ? "❤️" : "🛒"}</span><p>Your ${type} is empty</p></div>`;
-      } else {
-        body.innerHTML = `<div class="drawer-products">${items.map(it => `
-          <div class="drawer-product">
-            <div class="drawer-product-img"><img src="${it.image}" onerror="this.style.display='none'"></div>
-            <div class="drawer-product-info"><h4>${it.product_name}</h4><div class="price">₹${it.price}</div></div>
-            <button class="buy" style="padding:7px 14px;border-radius:16px;border:0;cursor:pointer;" onclick="closeDrawer();buyNow(${it.product_id})">Buy</button>
-          </div>`).join("")}</div>`;
-      }
+      body.innerHTML = !items.length
+        ? `<div class="drawer-empty"><span>${type === "wishlist" ? "❤️" : "🛒"}</span><p>Your ${type} is empty</p></div>`
+        : `<div class="drawer-products">${items.map(it => `
+            <div class="drawer-product">
+              <div class="drawer-product-img"><img src="${it.image}" onerror="this.style.display='none'"></div>
+              <div class="drawer-product-info"><h4>${it.product_name}</h4><div class="price">₹${it.price}</div></div>
+              <button class="buy" style="padding:7px 14px;border-radius:16px;border:0;cursor:pointer;" onclick="closeDrawer();buyNow(${it.product_id})">Buy</button>
+            </div>`).join("")}</div>`;
       document.getElementById("drawer").classList.add("open");
       document.getElementById("drawerOverlay").classList.add("active");
     }
+    function closeDrawer() { document.getElementById("drawer").classList.remove("open"); document.getElementById("drawerOverlay").classList.remove("active"); }
 
-    function closeDrawer() {
-      document.getElementById("drawer").classList.remove("open");
-      document.getElementById("drawerOverlay").classList.remove("active");
-    }
-
-    function toggleMenu() {
-      document.getElementById("sideMenu").classList.toggle("open");
-      document.getElementById("sideMenuOverlay").classList.toggle("active");
-    }
-    function closeMenu() {
-      document.getElementById("sideMenu").classList.remove("open");
-      document.getElementById("sideMenuOverlay").classList.remove("active");
-    }
+    function toggleMenu() { document.getElementById("sideMenu").classList.toggle("open"); document.getElementById("sideMenuOverlay").classList.toggle("active"); }
+    function closeMenu() { document.getElementById("sideMenu").classList.remove("open"); document.getElementById("sideMenuOverlay").classList.remove("active"); }
 
     function navigateTo(page) {
       document.querySelectorAll(".bottom-nav button").forEach(b => b.classList.toggle("active", b.dataset.page === page));
@@ -1200,8 +1512,7 @@
       else if (page === "orders") renderOrdersPage();
       else if (page === "account") renderAccountPage();
       else if (page === "deals") renderDealsPage();
-      else if (page === "contact") document.getElementById("pageContent").innerHTML = `<div class="page-content"><h1>📞 Contact Us</h1><div class="card"><p>Support Email: <b>support@novora.com</b></p></div></div>`;
-      else if (page === "about") document.getElementById("pageContent").innerHTML = `<div class="page-content"><h1>ℹ️ About NOVORA</h1><div class="card"><p>NOVORA — Smart Shopping & Digital Storefront.</p></div></div>`;
+      window.scrollTo(0, 0);
     }
 
     function renderHomePage() {
@@ -1225,21 +1536,10 @@
             <div class="why-box"><span>🚚</span><b>Fast Delivery</b></div>
             <div class="why-box"><span>🔒</span><b>Secure Payment</b></div>
             <div class="why-box"><span>↩️</span><b>Easy Returns</b></div>
-            <div class="why-box"><span>💬</span><b>24/7 Support</b></div>
+            <div class="why-box"><span>💬</span><b>Support</b></div>
           </section>
         </main>
-        <footer class="nf">
-          <div class="nf-inner">
-            <div class="nf-brand"><b>NOV<span>ORA</span></b><p>Smart Shop • Better prices, every day</p></div>
-            <div class="nf-links">
-              <button onclick="navigateTo('about')">About Us</button>
-              <button onclick="navigateTo('contact')">Contact Us</button>
-              <button onclick="navigateTo('deals')">Deals</button>
-              <button onclick="navigateTo('orders')">My Orders</button>
-            </div>
-          </div>
-          <div class="nf-bottom"><span>© ${new Date().getFullYear()} <b>NOVORA</b>. All rights reserved.</span><span>By Indians 🇮🇳</span></div>
-        </footer>`;
+        ${footerHTML()}`;
       renderProducts(getHomeProducts());
     }
 
@@ -1250,18 +1550,16 @@
       try {
         const d = await gsApi({ action: "getOrders" });
         const orders = d.orders || [];
-        if (!orders.length) {
-          content.innerHTML = `<div class="page-content"><h1>📦 My Orders</h1><div class="card" style="text-align:center;">No orders yet.</div></div>`;
-          return;
-        }
-        content.innerHTML = `<div class="page-content"><h1>📦 My Orders (${orders.length})</h1>${orders.map(o => `
-          <div class="card" style="cursor:pointer;" onclick="openOrderDetail(${o.id})">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <h3>${o.product_name}</h3>
-              <span class="order-status-badge">${o.pay_review === "Pending" ? "Verification Pending" : (o.pay_review === "Rejected" ? "Payment Rejected" : o.status)}</span>
-            </div>
-            <div style="font-size:13.5px;color:#555;margin-top:6px;">Order #${o.id} • ₹${o.total} • ${o.payment_method}</div>
-          </div>`).join("")}</div>`;
+        content.innerHTML = !orders.length
+          ? `<div class="page-content"><h1>📦 My Orders</h1><div class="card" style="text-align:center;">No orders yet.</div></div>`
+          : `<div class="page-content"><h1>📦 My Orders (${orders.length})</h1>${orders.map(o => `
+              <div class="card" style="cursor:pointer;" onclick="openOrderDetail(${o.id})">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <h3>${o.product_name}</h3>
+                  <span class="order-status-badge">${o.pay_review === "Pending" ? "Verification Pending" : (o.pay_review === "Rejected" ? "Payment Rejected" : o.status)}</span>
+                </div>
+                <div style="font-size:13.5px;color:#555;margin-top:6px;">Order #${o.id} • ₹${o.total} • ${o.payment_method}</div>
+              </div>`).join("")}</div>`;
       } catch (e) {
         content.innerHTML = `<div class="page-content"><h1>📦 My Orders</h1><div class="card">Error loading orders.</div></div>`;
       }
@@ -1270,9 +1568,8 @@
     async function openOrderDetail(orderId) {
       const d = await gsApi({ action: "getOrderDetail", orderId });
       const o = d.order;
-      const body = document.getElementById("orderDetailBody");
       document.getElementById("orderStatusBadge").textContent = o.pay_review || o.status;
-      body.innerHTML = `
+      document.getElementById("orderDetailBody").innerHTML = `
         <div class="order-meta"><strong>Order ID:</strong> #${o.id}</div>
         <div class="order-meta"><strong>Product:</strong> ${o.product_name}</div>
         <div class="order-meta"><strong>Amount:</strong> ₹${o.total}</div>
@@ -1288,9 +1585,7 @@
     async function cancelOrder(orderId) {
       if (!confirm("Cancel this order?")) return;
       await gsApi({ action: "cancelOrderUser", orderId });
-      closeOrderDetail();
-      showToast("✅ Order cancelled");
-      renderOrdersPage();
+      closeOrderDetail(); showToast("✅ Order cancelled"); renderOrdersPage();
     }
 
     async function renderAccountPage() {
@@ -1326,50 +1621,6 @@
       const list = deals.length ? deals : getHomeProducts().slice(0, 8);
       document.getElementById("pageContent").innerHTML = `<div class="page-content"><h1>🔥 Special Deals</h1><section class="products" id="productGrid"></section></div>`;
       renderProducts(list);
-    }
-
-    function openSellModal() {
-      if (!isLoggedIn) { openLoginModal(); return; }
-      alert("Use the Seller Listing option inside your Account dashboard once approved.");
-    }
-
-    function openDetail(id) {
-      const p = productDB.find(x => Number(x.id) === Number(id));
-      if (!p) return;
-      if (p.isAdult && !isAge18Confirmed()) { askAge18(() => openDetail(id)); return; }
-      currentDetailId = p.id;
-      document.getElementById("dName").textContent = p.name;
-      document.getElementById("dSub").textContent = p.category;
-      document.getElementById("dPrice").textContent = "₹" + p.price;
-      document.getElementById("dOld").textContent = "₹" + p.oldPrice;
-      document.getElementById("dOff").textContent = p.discount || "";
-      document.getElementById("dDesc").textContent = p.description || "";
-      document.getElementById("dGameActions").style.display = p.category === "Games" ? "flex" : "none";
-      document.getElementById("dGirlsContact").style.display = p.category === "Girls Service" ? "flex" : "none";
-
-      productImages = (Array.isArray(p.images) && p.images.length) ? p.images : [p.image];
-      currentSlideIndex = 0;
-      document.getElementById("sliderContainer").innerHTML = productImages.map(im => `<img src="${im}">`).join("");
-      document.getElementById("sliderDots").innerHTML = productImages.map((_, i) => `<span class="dot ${i === 0 ? "active" : ""}" onclick="goToSlide(${i})"></span>`).join("");
-      document.getElementById("thumbnailStrip").innerHTML = productImages.map((im, i) => `<img src="${im}" class="${i === 0 ? "active" : ""}" onclick="goToSlide(${i})">`).join("");
-      updateSlider();
-      document.getElementById("detailOverlay").classList.add("active");
-    }
-    function closeDetail() { document.getElementById("detailOverlay").classList.remove("active"); }
-    function updateSlider() {
-      document.getElementById("sliderContainer").style.transform = `translateX(-${currentSlideIndex * 100}%)`;
-    }
-    function slideGallery(d) {
-      if (productImages.length <= 1) return;
-      currentSlideIndex = (currentSlideIndex + d + productImages.length) % productImages.length;
-      updateSlider();
-    }
-    function goToSlide(i) { currentSlideIndex = i; updateSlider(); }
-    function buyNowDetail() { if (currentDetailId) buyNow(currentDetailId); }
-    function toggleWishlistDetail() { if (currentDetailId) toggleWishlist(currentDetailId); }
-    function shareCurrentProduct() {
-      navigator.clipboard?.writeText(window.location.href);
-      showToast("🔗 Link copied!");
     }
 
     async function updateOrderCount() {
