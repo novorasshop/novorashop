@@ -558,6 +558,16 @@
     .detail-perks .perk.perk-btn i{background:#fde8ea}
     .detail-perks .perk.perk-btn:hover{background:#ffeef0;box-shadow:0 2px 8px rgba(180,35,24,.15)}
     .perk-note{display:none;margin-top:10px;padding:10px 14px;border-radius:10px;background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;font-size:13px;font-weight:600;line-height:1.45}
+
+    /* ===== PRODUCT SKELETON LOADING CARDS ===== */
+    .skel-card{background:#fff;border:1px solid #e8e8eb;border-radius:clamp(12px,1.5vw,20px);overflow:hidden;pointer-events:none}
+    .skel-box{background:linear-gradient(90deg,#ececf0 25%,#f5f5f8 50%,#ececf0 75%);background-size:200% 100%;animation:skelShimmer 1.3s ease-in-out infinite;border-radius:8px}
+    .skel-img{height:clamp(120px,20vw,220px);border-radius:0}
+    .skel-info{padding:clamp(8px,1.2vw,16px);display:flex;flex-direction:column;gap:8px}
+    .skel-line{height:12px}.skel-line.w40{width:40%}.skel-line.w85{width:85%}.skel-line.w60{width:60%}.skel-line.w50{width:50%;height:16px}
+    .skel-btns{display:grid;grid-template-columns:1fr 1fr;gap:clamp(4px,.5vw,8px);margin-top:4px}
+    .skel-btn{height:clamp(28px,4vh,40px);border-radius:clamp(14px,2vw,22px)}
+    @keyframes skelShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
   </style>
 </head>
 <body>
@@ -1561,6 +1571,56 @@
     let currentBuyProduct = null;
 
     let productDB = [];
+    let walletCache = null;
+    let ordersCache = null;
+
+    function renderProductSkeletons(count = 8) {
+      const grid = document.getElementById('productGrid');
+      if (!grid) return;
+      grid.innerHTML = Array.from({ length: count }, () =>
+        `<div class="skel-card" aria-hidden="true">
+          <div class="skel-box skel-img"></div>
+          <div class="skel-info">
+            <div class="skel-box skel-line w40"></div>
+            <div class="skel-box skel-line w85"></div>
+            <div class="skel-box skel-line w60"></div>
+            <div class="skel-box skel-line w50"></div>
+            <div class="skel-btns">
+              <div class="skel-box skel-btn"></div>
+              <div class="skel-box skel-btn"></div>
+            </div>
+          </div>
+        </div>`
+      ).join('');
+    }
+
+    function applyWalletCacheToDOM() {
+      if (!walletCache) return;
+      const el = document.getElementById('walletBalanceText');
+      if (el) el.textContent = walletFmt(walletCache.balance);
+      const ee = document.getElementById('walletEarningText');
+      if (ee) ee.textContent = walletFmt(walletCache.earning || 0);
+      const we = document.getElementById('walletWithdrawalText');
+      if (we) we.textContent = walletFmt(walletCache.withdrawal || 0);
+    }
+
+    async function preloadUserData() {
+      if (!isLoggedIn) return;
+      await Promise.allSettled([
+        loadUserCart(),
+        loadUserWishlist(),
+        apiCall('/api/wallet').then(w => {
+          walletCache = w;
+          applyWalletCacheToDOM();
+        }),
+        apiCall('/api/orders').then(d => {
+          ordersCache = Array.isArray(d.orders) ? d.orders : [];
+          const badge = document.getElementById('sideOrderCount');
+          if (badge) { badge.textContent = ordersCache.length; badge.style.display = ordersCache.length > 0 ? 'inline-block' : 'none'; }
+        }),
+        gsFetch('/api/seller/config').then(r => r.json()).then(d => { if (d && d.categories) sellCfg = d; })
+      ]);
+    }
 
     // Game Checker ON/OFF (admin Settings se). Jis game ka naam list me hai uska checker OFF hai.
     let gameCheckOff = new Set();
@@ -1609,6 +1669,7 @@
 
     async function loadProducts() {
       console.log('🔄 Loading products...');
+      if (!productDB.length) renderProductSkeletons();
       try {
         const response = await gsFetch('/api/products');
         if (!response.ok) throw new Error('Failed to load products');
@@ -2923,8 +2984,7 @@
 
         showToast('✅ Welcome back ' + userData.name + '!');
         closeLoginModal();
-        await loadUserCart();
-        await loadUserWishlist();
+        preloadUserData();
         updateWishlistButtons();
         renderProducts(productDB);
         renderSearchHistory(); // ✅ Load user search history after login
@@ -2934,7 +2994,6 @@
           pendingBuyProductId = null;
           buyNow(pid);
         }
-        updateOrderCount();
         renderAccountPage();
       } catch (err) { showToast('❌ ' + err.message); }
     }
@@ -2973,8 +3032,7 @@
 
         showToast('🎉 Account created! Welcome ' + name);
         closeLoginModal();
-        await loadUserCart();
-        await loadUserWishlist();
+        preloadUserData();
         renderProducts(productDB);
 
         if (pendingBuyProductId) {
@@ -2982,7 +3040,6 @@
           pendingBuyProductId = null;
           buyNow(pid);
         }
-        updateOrderCount();
         renderAccountPage();
       } catch (err) { showToast('❌ ' + err.message); }
     }
@@ -3020,6 +3077,8 @@
       try { await apiCall('/api/auth/logout', { method: 'POST' }); } catch (e) {}
       isLoggedIn = false;
       userData = null;
+      walletCache = null;
+      ordersCache = null;
       cartItems = [];
       wishlistItems = [];
       updateCartCount();
@@ -3209,7 +3268,6 @@
     }
 
     function renderHomePage() {
-      if (productDB.length === 0) loadProducts();
       document.getElementById('pageContent').innerHTML = `
         <main>
           <section class="hero">
@@ -3238,7 +3296,7 @@
       document.getElementById('searchArea').classList.remove('hidden');
       document.getElementById('categoriesWrapper').classList.remove('hidden');
       if (productDB.length) renderProducts(getHomeProducts());
-      else loadProducts();
+      else { renderProductSkeletons(); loadProducts(); }
     }
 
     // All: Games nahi, baaki sab (Girls Service + Toys ke all aur 18+ dono, 18+ Yes hone par)
@@ -4047,17 +4105,14 @@
     }
 
     async function refreshWalletCard() {
+      applyWalletCacheToDOM();
+      const input = document.getElementById('walletAmountInput');
+      if (input) { input.min = walletMinAmount(); input.placeholder = 'Minimum ' + walletFmt(walletMinAmount()); }
+      if (input && walletPrefill) { input.value = walletPrefill; walletPrefill = null; input.focus(); }
       try {
         const w = await apiCall('/api/wallet');
-        const el = document.getElementById('walletBalanceText');
-        if (el) el.textContent = walletFmt(w.balance);
-        const ee = document.getElementById('walletEarningText');
-        if (ee) ee.textContent = walletFmt(w.earning || 0);
-        const we = document.getElementById('walletWithdrawalText');
-        if (we) we.textContent = walletFmt(w.withdrawal || 0);
-        const input = document.getElementById('walletAmountInput');
-        if (input) { input.min = walletMinAmount(); input.placeholder = 'Minimum ' + walletFmt(walletMinAmount()); }
-        if (input && walletPrefill) { input.value = walletPrefill; walletPrefill = null; input.focus(); }
+        walletCache = w;
+        applyWalletCacheToDOM();
       } catch (e) {}
     }
 
@@ -4159,10 +4214,7 @@
     // ORDERS FUNCTIONS
     // ============================================================
 
-    async function renderOrdersPage() {
-      let orders = [];
-      try { const data = await apiCall('/api/orders');
-        orders = data.orders || []; } catch (e) { orders = []; }
+    function drawOrdersHTML(orders) {
       const content = document.getElementById('pageContent');
       const currency = userData?.currency || 'INR';
       const symbol = currencySymbols[currency] || '₹';
@@ -4182,7 +4234,21 @@
           </div>`;
           }).join('')}</div>`;
       }
-      updateOrderCount();
+    }
+
+    async function renderOrdersPage() {
+      if (Array.isArray(ordersCache)) {
+        drawOrdersHTML(ordersCache);
+      }
+      try {
+        const data = await apiCall('/api/orders');
+        ordersCache = data.orders || [];
+        if (currentPage === 'orders') drawOrdersHTML(ordersCache);
+        const badge = document.getElementById('sideOrderCount');
+        if (badge) { badge.textContent = ordersCache.length; badge.style.display = ordersCache.length > 0 ? 'inline-block' : 'none'; }
+      } catch (e) {
+        if (!Array.isArray(ordersCache) && currentPage === 'orders') drawOrdersHTML([]);
+      }
     }
 
     // Girls Service order timer (seconds server se aate hain, isliye refresh par reset nahi hota)
@@ -4511,7 +4577,8 @@
     async function updateOrderCount() {
       try {
         const data = await apiCall('/api/orders');
-        const count = data.orders ? data.orders.length : 0;
+        ordersCache = data.orders ? data.orders : [];
+        const count = ordersCache.length;
         const badge = document.getElementById('sideOrderCount');
         if (badge) { badge.textContent = count;
           badge.style.display = count > 0 ? 'inline-block' : 'none'; }
@@ -4563,10 +4630,13 @@
 
     function renderAccountPage() {
       const content = document.getElementById('pageContent');
+      const balTxt = walletCache ? walletFmt(walletCache.balance) : '...';
+      const earnTxt = walletCache ? walletFmt(walletCache.earning || 0) : '...';
+      const wdTxt = walletCache ? walletFmt(walletCache.withdrawal || 0) : '...';
       content.innerHTML =
         `<div class="page-content"><h1>👤 My Account</h1>${isLoggedIn ? `
         <div class="card"><div style="display:flex;align-items:center;gap:clamp(14px,3vw,30px);padding:6px 0;flex-wrap:wrap;"><div style="position:relative;width:clamp(56px,8vw,90px);height:clamp(56px,8vw,90px);flex-shrink:0;"><div style="width:100%;height:100%;border-radius:50%;background:#6c3cff;color:white;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,4vw,44px);overflow:hidden;">${userData?.profile_pic ? `<img src="${userData.profile_pic}" alt="Profile" style="width:100%;height:100%;object-fit:cover;">` : '👤'}</div><button onclick="document.getElementById('profilePicInput').click()" title="Change photo" style="position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#fff;cursor:pointer;font-size:14px;padding:0;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.25);">📷</button><input type="file" id="profilePicInput" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="uploadProfilePic(this)"></div><div><h2 style="font-size:clamp(18px,2.2vw,28px);">${userData?.name || 'User'}</h2><p style="color:#999;font-size:clamp(12px,1vw,16px);">${userData?.email || userData?.phone || 'Logged In'}</p><button onclick="logoutUser()" style="margin-top:8px;padding:6px 20px;background:#ff4757;color:white;border:0;border-radius:20px;cursor:pointer;font-size:12px;font-weight:bold;">Logout</button></div></div></div>
-        <div class="card"><h3>📋 Account Details</h3><div style="display:grid;gap:8px;margin-top:12px;"><div style="display:flex;justify-content:space-between;padding:clamp(10px,1.2vh,16px);background:#f7f7f8;border-radius:10px;flex-wrap:wrap;gap:6px;"><span>👤 Name</span><span style="color:#999;">${userData?.name || '-'}</span></div><div style="display:flex;justify-content:space-between;padding:clamp(10px,1.2vh,16px);background:#f7f7f8;border-radius:10px;flex-wrap:wrap;gap:6px;"><span>📧 Email</span><span style="color:#999;">${userData?.email || '-'}</span></div><div style="display:flex;justify-content:space-between;padding:clamp(10px,1.2vh,16px);background:#f7f7f8;border-radius:10px;flex-wrap:wrap;gap:6px;"><span>📱 Phone</span><span style="color:#999;">${userData?.phone || '-'}</span></div></div></div><div class="card"><h3>💰 My Wallet</h3><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:clamp(10px,1.2vh,16px);background:#f0ecff;border-radius:12px;margin-top:12px;"><span>Available Balance</span><span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><b id="walletBalanceText" style="font-size:20px;color:#6c3cff;">...</b><button onclick="openWithdrawRequest()" style="padding:6px 12px;background:#fff;color:#6c3cff;border:2px solid #6c3cff;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;">Withdrawal</button></span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:clamp(10px,1.2vh,16px);background:#e9f8ef;border-radius:12px;margin-top:10px;"><span>💸 My Earning</span><span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><b id="walletEarningText" style="font-size:20px;color:#1a9b4b;">...</b><button onclick="openEarningHistory()" style="padding:6px 12px;background:#fff;color:#1a9b4b;border:2px solid #1a9b4b;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;">History</button></span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:clamp(10px,1.2vh,16px);background:#fff4ec;border-radius:12px;margin-top:10px;"><span>🏧 My Withdrawal</span><span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><b id="walletWithdrawalText" style="font-size:20px;color:#d35400;">...</b><button onclick="openWithdrawalHistory()" style="padding:6px 12px;background:#fff;color:#d35400;border:2px solid #d35400;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;">History</button></span></div><div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;"><input id="walletAmountInput" type="number" min="1" step="1" placeholder="Enter amount" style="flex:1;min-width:140px;padding:12px;border:2px solid #e4ddff;border-radius:12px;font-size:15px;outline:none;"><button id="walletAddBtn" onclick="addWalletAmount()" style="padding:12px 22px;background:#6c3cff;color:#fff;border:0;border-radius:12px;font-weight:700;cursor:pointer;">➕ Add Amount</button><button onclick="openWalletHistory()" style="padding:12px 18px;background:#fff;color:#6c3cff;border:2px solid #6c3cff;border-radius:12px;font-weight:700;cursor:pointer;">🧾 Wallet History</button></div><p style="font-size:12px;color:#999;margin-top:8px;">The payment gateway (UPI, Card, Net Banking) works only here under Add Amount. Order payments are deducted from this balance.</p></div><div class=\"card\"><h3>🛍️ Sell Your Product</h3><p style=\"font-size:13px;color:#777;margin:8px 0 12px;\"></p><button onclick=\"openSellModal()\" style=\"padding:12px 22px;background:#6c3cff;color:#fff;border:0;border-radius:12px;font-weight:700;cursor:pointer;\">➕ Add Product</button> <button data-sellkey=\"req\" onclick=\"openMyRequests()\" style=\"padding:12px 18px;background:#fff;color:#6c3cff;border:2px solid #6c3cff;border-radius:12px;font-weight:700;cursor:pointer;margin-left:6px;\">📋 My Requests</button> <button data-sellkey=\"stats\" onclick=\"openMyProductStats()\" style=\"padding:12px 18px;background:#fff;color:#6c3cff;border:2px solid #6c3cff;border-radius:12px;font-weight:700;cursor:pointer;margin-left:6px;\">📊 Product Stats</button><div id=\"sellInlineBox\" style=\"display:none;margin-top:14px;\"></div></div>` : `
+        <div class="card"><h3>📋 Account Details</h3><div style="display:grid;gap:8px;margin-top:12px;"><div style="display:flex;justify-content:space-between;padding:clamp(10px,1.2vh,16px);background:#f7f7f8;border-radius:10px;flex-wrap:wrap;gap:6px;"><span>👤 Name</span><span style="color:#999;">${userData?.name || '-'}</span></div><div style="display:flex;justify-content:space-between;padding:clamp(10px,1.2vh,16px);background:#f7f7f8;border-radius:10px;flex-wrap:wrap;gap:6px;"><span>📧 Email</span><span style="color:#999;">${userData?.email || '-'}</span></div><div style="display:flex;justify-content:space-between;padding:clamp(10px,1.2vh,16px);background:#f7f7f8;border-radius:10px;flex-wrap:wrap;gap:6px;"><span>📱 Phone</span><span style="color:#999;">${userData?.phone || '-'}</span></div></div></div><div class="card"><h3>💰 My Wallet</h3><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:clamp(10px,1.2vh,16px);background:#f0ecff;border-radius:12px;margin-top:12px;"><span>Available Balance</span><span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><b id="walletBalanceText" style="font-size:20px;color:#6c3cff;">${balTxt}</b><button onclick="openWithdrawRequest()" style="padding:6px 12px;background:#fff;color:#6c3cff;border:2px solid #6c3cff;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;">Withdrawal</button></span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:clamp(10px,1.2vh,16px);background:#e9f8ef;border-radius:12px;margin-top:10px;"><span>💸 My Earning</span><span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><b id="walletEarningText" style="font-size:20px;color:#1a9b4b;">${earnTxt}</b><button onclick="openEarningHistory()" style="padding:6px 12px;background:#fff;color:#1a9b4b;border:2px solid #1a9b4b;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;">History</button></span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:clamp(10px,1.2vh,16px);background:#fff4ec;border-radius:12px;margin-top:10px;"><span>🏧 My Withdrawal</span><span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><b id="walletWithdrawalText" style="font-size:20px;color:#d35400;">${wdTxt}</b><button onclick="openWithdrawalHistory()" style="padding:6px 12px;background:#fff;color:#d35400;border:2px solid #d35400;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;">History</button></span></div><div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;"><input id="walletAmountInput" type="number" min="1" step="1" placeholder="Enter amount" style="flex:1;min-width:140px;padding:12px;border:2px solid #e4ddff;border-radius:12px;font-size:15px;outline:none;"><button id="walletAddBtn" onclick="addWalletAmount()" style="padding:12px 22px;background:#6c3cff;color:#fff;border:0;border-radius:12px;font-weight:700;cursor:pointer;">➕ Add Amount</button><button onclick="openWalletHistory()" style="padding:12px 18px;background:#fff;color:#6c3cff;border:2px solid #6c3cff;border-radius:12px;font-weight:700;cursor:pointer;">🧾 Wallet History</button></div><p style="font-size:12px;color:#999;margin-top:8px;">The payment gateway (UPI, Card, Net Banking) works only here under Add Amount. Order payments are deducted from this balance.</p></div><div class=\"card\"><h3>🛍️ Sell Your Product</h3><p style=\"font-size:13px;color:#777;margin:8px 0 12px;\"></p><button onclick=\"openSellModal()\" style=\"padding:12px 22px;background:#6c3cff;color:#fff;border:0;border-radius:12px;font-weight:700;cursor:pointer;\">➕ Add Product</button> <button data-sellkey=\"req\" onclick=\"openMyRequests()\" style=\"padding:12px 18px;background:#fff;color:#6c3cff;border:2px solid #6c3cff;border-radius:12px;font-weight:700;cursor:pointer;margin-left:6px;\">📋 My Requests</button> <button data-sellkey=\"stats\" onclick=\"openMyProductStats()\" style=\"padding:12px 18px;background:#fff;color:#6c3cff;border:2px solid #6c3cff;border-radius:12px;font-weight:700;cursor:pointer;margin-left:6px;\">📊 Product Stats</button><div id=\"sellInlineBox\" style=\"display:none;margin-top:14px;\"></div></div>` : `
         <div class="card"><div style="text-align:center;padding:30px 10px;"><span style="font-size:60px;">🔐</span><p style="font-size:20px;margin-top:14px;">Please login to view your account</p><button onclick="openLoginModal()" style="margin-top:16px;padding:12px 30px;background:#6c3cff;color:white;border:0;border-radius:25px;cursor:pointer;">Login / Sign Up</button></div></div>`}</div>`;
       if (isLoggedIn) refreshWalletCard();
     }
@@ -4868,9 +4938,7 @@
         if (data.user) {
           isLoggedIn = true;
           userData = data.user;
-          await loadUserCart();
-          await loadUserWishlist();
-          updateWishlistButtons();
+          preloadUserData();
           console.log('✅ User logged in:', userData.name);
         } else {
           isLoggedIn = false;
@@ -4889,9 +4957,18 @@
     // ============================================================
 
     document.addEventListener('DOMContentLoaded', async function() {
+      // Turant home + skeleton cards dikhao taaki blank na lage
+      navigateTo('home');
+
       // website khulte hi 18+ confirmation (ek session me ek baar)
       if (!isAge18Confirmed()) askAge18(function () { if (document.getElementById('productGrid')) showAllProducts(); }, denyToGames);
-      await checkAuthStatus();
+
+      // Auth, user data, aur products sab parallel me load karo
+      await Promise.allSettled([
+        checkAuthStatus(),
+        loadProducts(),
+        gsGetBundle().catch(() => {})
+      ]);
 
       if (isLoggedIn && userData && userData.currency) {
         localStorage.setItem('user_currency', userData.currency);
@@ -4903,7 +4980,6 @@
         }
       }
 
-      loadProducts();
       clearGuestSearchOnRefresh();
 
       document.getElementById('reviewContinueBtn').addEventListener('click', function(e) {
@@ -4960,9 +5036,7 @@
 
       updateCartCount();
       updateWishlistCount();
-      updateOrderCount();
       renderSearchHistory();
-      navigateTo('home');
     });
 
     // ============================================================
