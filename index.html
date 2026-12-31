@@ -1540,7 +1540,12 @@
       if (method === 'POST' && path === '/api/withdrawal/request') return gsCall({ action: 'withdrawalRequest', ...body });
       if (method === 'POST' && path === '/api/profile/upload-pic') {
         const img = await gsBlobToDataUrl(rawBody, 400, 0.8);
-        return gsCall({ action: 'uploadProfilePic', image_base64: img });
+        const d = await gsCall({ action: 'uploadProfilePic', image_base64: img });
+        if (d && d.path) {
+          const u = gsUser();
+          if (u) { u.profile_pic = d.path; gsSaveUser(u); }
+        }
+        return d;
       }
 
       throw new Error('Not available: ' + method + ' ' + path);
@@ -1573,6 +1578,10 @@
     let productDB = [];
     let walletCache = null;
     let ordersCache = null;
+    let myReqCache = null;
+    let myStatsCache = null;
+    let walletHistCache = null;
+    let sellerPlanCache = null;
 
     function renderProductSkeletons(count = 8) {
       const grid = document.getElementById('productGrid');
@@ -1607,6 +1616,14 @@
     async function preloadUserData() {
       if (!isLoggedIn) return;
       await Promise.allSettled([
+        gsCall({ action: 'me' }).then(d => {
+          if (d && d.user) {
+            const changed = !userData || userData.profile_pic !== d.user.profile_pic || userData.name !== d.user.name;
+            userData = d.user;
+            gsSaveUser(d.user);
+            if (changed && typeof currentPage !== 'undefined' && currentPage === 'account') renderAccountPage();
+          }
+        }),
         loadUserCart(),
         loadUserWishlist(),
         apiCall('/api/wallet').then(w => {
@@ -1618,7 +1635,40 @@
           const badge = document.getElementById('sideOrderCount');
           if (badge) { badge.textContent = ordersCache.length; badge.style.display = ordersCache.length > 0 ? 'inline-block' : 'none'; }
         }),
-        gsFetch('/api/seller/config').then(r => r.json()).then(d => { if (d && d.categories) sellCfg = d; })
+        gsFetch('/api/seller/config').then(r => r.json()).then(d => {
+          if (d && d.categories) {
+            sellCfg = d;
+            if (sellerPlanCache !== null) sellCfg.unlimited = !!sellerPlanCache;
+          }
+        }),
+        gsFetch('/api/seller/plan', { credentials: 'include' }).then(r => r.json()).then(pd => {
+          if (pd && pd.success !== false) {
+            sellerPlanCache = !!pd.unlimited;
+            if (sellCfg) sellCfg.unlimited = sellerPlanCache;
+          }
+        }),
+        gsFetch('/api/seller/my', { credentials: 'include' }).then(r => r.json()).then(d => {
+          if (d && Array.isArray(d.requests)) myReqCache = d.requests;
+        }),
+        gsFetch('/api/seller/product-stats', { credentials: 'include' }).then(r => r.json()).then(d => {
+          if (d && Array.isArray(d.products)) myStatsCache = d.products;
+        }),
+        gsFetch('/api/earning/history', { credentials: 'include' }).then(r => r.json()).then(d => {
+          if (d && d.success !== false) earnData = d;
+        }),
+        Promise.allSettled([
+          gsFetch('/api/withdrawal/history', { credentials: 'include' }).then(r => r.json()),
+          gsFetch('/api/withdrawal/requests', { credentials: 'include' }).then(r => r.json())
+        ]).then(([hr, rr]) => {
+          if (hr.status === 'fulfilled' && hr.value && hr.value.success !== false) {
+            const wd = hr.value;
+            wd.reqs = (rr.status === 'fulfilled' && rr.value && Array.isArray(rr.value.requests)) ? rr.value.requests : [];
+            wdData = wd;
+          }
+        }),
+        gsFetch('/api/wallet/history', { credentials: 'include' }).then(r => r.json()).then(d => {
+          if (d && Array.isArray(d.history)) walletHistCache = d.history;
+        })
       ]);
     }
 
@@ -2233,7 +2283,14 @@
       try {
         if (!sellCfg) { const r = await gsFetch(`${API_BASE}/api/seller/config`); sellCfg = await r.json(); }
       } catch (e) { showToast('❌ Could not load form'); return; }
-      try { const pr = await gsFetch(`${API_BASE}/api/seller/plan`, { credentials: 'include' }); const pd = await pr.json(); sellCfg.unlimited = !!pd.unlimited; } catch (e) { sellCfg.unlimited = false; }
+      if (sellerPlanCache !== null) {
+        sellCfg.unlimited = !!sellerPlanCache;
+        gsFetch(`${API_BASE}/api/seller/plan`, { credentials: 'include' }).then(r => r.json()).then(pd => {
+          if (pd && pd.success !== false) { sellerPlanCache = !!pd.unlimited; if (sellCfg) sellCfg.unlimited = sellerPlanCache; }
+        }).catch(() => {});
+      } else {
+        try { const pr = await gsFetch(`${API_BASE}/api/seller/plan`, { credentials: 'include' }); const pd = await pr.json(); sellerPlanCache = !!pd.unlimited; sellCfg.unlimited = sellerPlanCache; } catch (e) { sellCfg.unlimited = false; }
+      }
       closeSellModal();
       const stateSrc = document.getElementById('signupStateModal');
       const stateOpts = stateSrc ? Array.from(stateSrc.options).map(o => `<option value="${sellEsc(o.value)}">${o.value ? sellEsc(o.text) : 'Select state'}</option>`).join('') : '<option value="">Select state</option>';
@@ -2524,28 +2581,34 @@
       return true;
     }
 
+    function renderMyRequestsList(list) {
+      const box = document.getElementById('sellInlineBody');
+      if (!box) return;
+      if (!list.length) { box.innerHTML = '<p style="color:#999;text-align:center;padding:20px 0;">No requests yet.</p>'; return; }
+      const badge = { Pending: '⏳ Approval pending', Approved: '✅ Approved', Rejected: '❌ Rejected (fee refunded)' };
+      box.innerHTML = list.map(r =>
+        '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px;">' +
+          '<b>' + sellEsc(r.name) + '</b> · ' + sellEsc(r.category) + ' · ₹' + sellEsc(r.price) + '<br>' +
+          sellEsc(r.state) + ' · ' + (r.duration_days ? sellEsc(r.duration_days) + (Number(r.duration_days) === 1 ? ' day' : ' days') : 'Permanent') + ' · Fee ₹' + sellEsc(r.fee) + '<br>' +
+          (badge[r.status] || sellEsc(r.status)) + (r.reject_reason ? ' - ' + sellEsc(r.reject_reason) : '') +
+          (r.created_at ? '<br><span style="color:#999;font-size:12px;">' + sellEsc(histDate(r.created_at)) + '</span>' : '') +
+        '</div>').join('');
+    }
     async function openMyRequests() {
       if (!isLoggedIn) { showToast('Please login first'); openLoginModal(); return; }
       if (!sellInlineOpen('req')) return;
+      if (myReqCache !== null) renderMyRequestsList(myReqCache);
       try {
         const res = await gsFetch(`${API_BASE}/api/seller/my`, { credentials: 'include' });
         const d = await res.json();
         if (!res.ok) throw new Error(d.error || 'Could not load');
-        const list = d.requests || [];
-        const box = document.getElementById('sellInlineBody');
-        if (!box) return;
-        if (!list.length) { box.innerHTML = '<p style="color:#999;text-align:center;padding:20px 0;">No requests yet.</p>'; return; }
-        const badge = { Pending: '⏳ Approval pending', Approved: '✅ Approved', Rejected: '❌ Rejected (fee refunded)' };
-        box.innerHTML = list.map(r =>
-          '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px;">' +
-            '<b>' + sellEsc(r.name) + '</b> · ' + sellEsc(r.category) + ' · ₹' + sellEsc(r.price) + '<br>' +
-            sellEsc(r.state) + ' · ' + (r.duration_days ? sellEsc(r.duration_days) + (Number(r.duration_days) === 1 ? ' day' : ' days') : 'Permanent') + ' · Fee ₹' + sellEsc(r.fee) + '<br>' +
-            (badge[r.status] || sellEsc(r.status)) + (r.reject_reason ? ' - ' + sellEsc(r.reject_reason) : '') +
-            (r.created_at ? '<br><span style="color:#999;font-size:12px;">' + sellEsc(histDate(r.created_at)) + '</span>' : '') +
-          '</div>').join('');
+        myReqCache = d.requests || [];
+        renderMyRequestsList(myReqCache);
       } catch (e) {
-        const box = document.getElementById('sellInlineBody');
-        if (box) box.innerHTML = '<p style="color:#c0392b;text-align:center;">❌ ' + sellEsc(e.message || 'Could not load') + '</p>';
+        if (myReqCache === null) {
+          const box = document.getElementById('sellInlineBody');
+          if (box) box.innerHTML = '<p style="color:#c0392b;text-align:center;">❌ ' + sellEsc(e.message || 'Could not load') + '</p>';
+        }
       }
     }
 
@@ -2643,16 +2706,24 @@
     async function openMyProductStats() {
       if (!isLoggedIn) { showToast('Please login first'); openLoginModal(); return; }
       if (!sellInlineOpen('stats')) return;
+      if (myStatsCache !== null) {
+        statsData = myStatsCache;
+        statsCat = ''; statsSub = 'all'; statsGender = ''; statsQuery = '';
+        statsRender();
+      }
       try {
         const res = await gsFetch(`${API_BASE}/api/seller/product-stats`, { credentials: 'include' });
         const d = await res.json();
         if (!res.ok) throw new Error(d.error || 'Could not load');
-        statsData = d.products || [];
+        myStatsCache = d.products || [];
+        statsData = myStatsCache;
         statsCat = ''; statsSub = 'all'; statsGender = ''; statsQuery = '';
-        statsRender();
+        if (document.getElementById('sellInlineBody')) statsRender();
       } catch (e) {
-        const box = document.getElementById('sellInlineBody');
-        if (box) box.innerHTML = '<p style="color:#c0392b;text-align:center;">❌ ' + sellEsc(e.message || 'Could not load') + '</p>';
+        if (myStatsCache === null) {
+          const box = document.getElementById('sellInlineBody');
+          if (box) box.innerHTML = '<p style="color:#c0392b;text-align:center;">❌ ' + sellEsc(e.message || 'Could not load') + '</p>';
+        }
       }
     }
 
@@ -2691,6 +2762,7 @@
     async function openEarningHistory() {
       if (!isLoggedIn) { showToast('Please login first'); openLoginModal(); return; }
       histOpen('💸 My Earning', '<p style="color:#999;text-align:center;">Loading...</p>');
+      if (earnData !== null) { earnTab = 'total'; earnRender(); }
       try {
         const res = await gsFetch(`${API_BASE}/api/earning/history`, { credentials: 'include' });
         const d = await res.json();
@@ -2701,8 +2773,10 @@
         earnTab = 'total';
         earnRender();
       } catch (e) {
-        const box = document.getElementById('histBody');
-        if (box) box.innerHTML = '<p style="color:#c0392b;text-align:center;">❌ ' + sellEsc(e.message || 'Could not load') + '</p>';
+        if (earnData === null) {
+          const box = document.getElementById('histBody');
+          if (box) box.innerHTML = '<p style="color:#c0392b;text-align:center;">❌ ' + sellEsc(e.message || 'Could not load') + '</p>';
+        }
       }
     }
 
@@ -2710,17 +2784,28 @@
     async function openWithdrawalHistory() {
       if (!isLoggedIn) { showToast('Please login first'); openLoginModal(); return; }
       histOpen('🏧 My Withdrawal', '<p style="color:#999;text-align:center;">Loading...</p>');
+      if (wdData !== null) { wdTab = 'total'; wdRender(); }
       try {
-        const res = await gsFetch(`${API_BASE}/api/withdrawal/history`, { credentials: 'include' });
+        const [res, rr] = await Promise.all([
+          gsFetch(`${API_BASE}/api/withdrawal/history`, { credentials: 'include' }),
+          gsFetch(`${API_BASE}/api/withdrawal/requests`, { credentials: 'include' }).catch(() => null)
+        ]);
         const d = await res.json();
         if (!res.ok) throw new Error(d.error || 'Could not load');
         if (!document.getElementById('histBody')) return;
         wdData = d; wdTab = 'total';
-        try { const rr = await gsFetch(`${API_BASE}/api/withdrawal/requests`, { credentials: 'include' }); const rd = await rr.json(); wdData.reqs = rr.ok ? (rd.requests || []) : []; } catch (e) { wdData.reqs = []; }
+        if (rr && rr.ok) {
+          const rd = await rr.json().catch(() => ({}));
+          wdData.reqs = Array.isArray(rd.requests) ? rd.requests : [];
+        } else {
+          wdData.reqs = [];
+        }
         wdRender();
       } catch (e) {
-        const box = document.getElementById('histBody');
-        if (box) box.innerHTML = '<p style="color:#c0392b;text-align:center;">❌ ' + sellEsc(e.message || 'Could not load') + '</p>';
+        if (wdData === null) {
+          const box = document.getElementById('histBody');
+          if (box) box.innerHTML = '<p style="color:#c0392b;text-align:center;">❌ ' + sellEsc(e.message || 'Could not load') + '</p>';
+        }
       }
     }
     function wdSetTab(t) { wdTab = t; wdRender(); }
@@ -2784,7 +2869,12 @@
     async function openWithdrawRequest() {
       if (!isLoggedIn) { showToast('Please login first'); openLoginModal(); return; }
       let bal = 0;
-      try { const w = await apiCall('/api/wallet'); bal = Number(w.balance) || 0; } catch (e) { return; }
+      if (walletCache !== null) {
+        bal = Number(walletCache.balance) || 0;
+        apiCall('/api/wallet').then(w => { walletCache = w; applyWalletCacheToDOM(); }).catch(() => {});
+      } else {
+        try { const w = await apiCall('/api/wallet'); walletCache = w; bal = Number(w.balance) || 0; } catch (e) { return; }
+      }
       walletOpenModal(
         '<div style="font-size:44px;">🏧</div>' +
         '<h2 style="margin:8px 0;font-size:20px;">Withdrawal</h2>' +
@@ -2869,32 +2959,38 @@
       }
     }
 
+    function renderWalletHistoryList(list) {
+      const box = document.getElementById('histBody');
+      if (!box) return;
+      if (!list.length) { box.innerHTML = '<p style="color:#999;text-align:center;padding:20px 0;">No payment history yet.</p>'; return; }
+      const label = { withdraw: '🏧 Withdrawal', topup: '➕ Amount added', order: '🛒 Order payment', contact: '📞 Contact unlock', seller_fee: '🛍️ Listing fee', refund: '↩️ Refund' };
+      box.innerHTML = list.map(r => {
+        const amt = Number(r.amount) || 0;
+        const credit = amt >= 0;
+        return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px;display:flex;justify-content:space-between;gap:10px;align-items:center;">' +
+          '<div style="min-width:0;"><b>' + (label[r.type] || sellEsc(r.type)) + '</b>' +
+            (r.description ? '<br><span style="color:#555;">' + sellEsc(r.description) + '</span>' : '') +
+            '<br><span style="color:#999;font-size:12px;">' + sellEsc(histDate(r.created_at)) + '</span></div>' +
+          '<div style="text-align:right;flex-shrink:0;"><b style="font-size:15px;color:' + (credit ? '#1a9b4b' : '#d63031') + ';">' + (credit ? '+' : '−') + walletFmt(Math.abs(amt)) + '</b>' +
+            (r.balance_after != null ? '<br><span style="color:#999;font-size:12px;">Bal: ' + walletFmt(r.balance_after) + '</span>' : '') + '</div>' +
+        '</div>';
+      }).join('');
+    }
     async function openWalletHistory() {
       if (!isLoggedIn) { showToast('Please login first'); openLoginModal(); return; }
       histOpen('🧾 Wallet History', '<p style="color:#999;text-align:center;">Loading...</p>');
+      if (walletHistCache !== null) renderWalletHistoryList(walletHistCache);
       try {
         const res = await gsFetch(`${API_BASE}/api/wallet/history`, { credentials: 'include' });
         const d = await res.json();
         if (!res.ok) throw new Error(d.error || 'Could not load');
-        const list = d.history || [];
-        const box = document.getElementById('histBody');
-        if (!box) return;
-        if (!list.length) { box.innerHTML = '<p style="color:#999;text-align:center;padding:20px 0;">No payment history yet.</p>'; return; }
-        const label = { withdraw: '🏧 Withdrawal', topup: '➕ Amount added', order: '🛒 Order payment', contact: '📞 Contact unlock', seller_fee: '🛍️ Listing fee', refund: '↩️ Refund' };
-        box.innerHTML = list.map(r => {
-          const amt = Number(r.amount) || 0;
-          const credit = amt >= 0;
-          return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px;display:flex;justify-content:space-between;gap:10px;align-items:center;">' +
-            '<div style="min-width:0;"><b>' + (label[r.type] || sellEsc(r.type)) + '</b>' +
-              (r.description ? '<br><span style="color:#555;">' + sellEsc(r.description) + '</span>' : '') +
-              '<br><span style="color:#999;font-size:12px;">' + sellEsc(histDate(r.created_at)) + '</span></div>' +
-            '<div style="text-align:right;flex-shrink:0;"><b style="font-size:15px;color:' + (credit ? '#1a9b4b' : '#d63031') + ';">' + (credit ? '+' : '−') + walletFmt(Math.abs(amt)) + '</b>' +
-              (r.balance_after != null ? '<br><span style="color:#999;font-size:12px;">Bal: ' + walletFmt(r.balance_after) + '</span>' : '') + '</div>' +
-          '</div>';
-        }).join('');
+        walletHistCache = d.history || [];
+        renderWalletHistoryList(walletHistCache);
       } catch (e) {
-        const box = document.getElementById('histBody');
-        if (box) box.innerHTML = '<p style="color:#c0392b;text-align:center;">❌ ' + sellEsc(e.message || 'Could not load') + '</p>';
+        if (walletHistCache === null) {
+          const box = document.getElementById('histBody');
+          if (box) box.innerHTML = '<p style="color:#c0392b;text-align:center;">❌ ' + sellEsc(e.message || 'Could not load') + '</p>';
+        }
       }
     }
 
@@ -3079,6 +3175,12 @@
       userData = null;
       walletCache = null;
       ordersCache = null;
+      myReqCache = null;
+      myStatsCache = null;
+      walletHistCache = null;
+      sellerPlanCache = null;
+      if (typeof earnData !== 'undefined') earnData = null;
+      if (typeof wdData !== 'undefined') wdData = null;
       cartItems = [];
       wishlistItems = [];
       updateCartCount();
@@ -4620,7 +4722,7 @@
         const up = await gsFetch(`${API_BASE}/api/profile/upload-pic`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
         const d = await up.json().catch(() => ({}));
         if (!up.ok) { showToast('❌ ' + (d.error || 'Photo upload fail')); return; }
-        if (userData) userData.profile_pic = d.path;
+        if (userData) { userData.profile_pic = d.path; gsSaveUser(userData); }
         renderAccountPage();
         showToast('✅ Profile photo updated');
       } catch (e) {
