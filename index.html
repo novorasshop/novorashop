@@ -1582,6 +1582,61 @@
     let myStatsCache = null;
     let walletHistCache = null;
     let sellerPlanCache = null;
+    let contactUnlockCache = { unlocks: {}, phone: '', priceWa: 99, priceCall: 99 };
+
+    function userBundleKey(uid) { return 'novora_user_bundle_' + String(uid || ''); }
+
+    function saveUserBundleCache() {
+      try {
+        if (!userData || !userData.id) return;
+        const payload = {
+          user: userData,
+          cart: cartItems,
+          wishlist: wishlistItems,
+          wallet: walletCache,
+          orders: ordersCache,
+          walletHistory: walletHistCache,
+          earningHistory: (typeof earnData !== 'undefined') ? earnData : null,
+          withdrawalHistory: (typeof wdData !== 'undefined') ? wdData : null,
+          sellerPlan: sellerPlanCache,
+          sellerMy: myReqCache,
+          sellerProductStats: myStatsCache,
+          sellerConfig: (typeof sellCfg !== 'undefined') ? sellCfg : null,
+          contact: contactUnlockCache
+        };
+        localStorage.setItem(userBundleKey(userData.id), JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function hydrateUserBundleCache() {
+      try {
+        if (!userData || !userData.id) return false;
+        const raw = localStorage.getItem(userBundleKey(userData.id));
+        if (!raw) return false;
+        const b = JSON.parse(raw);
+        if (b.user && b.user.id === userData.id) { userData = b.user; }
+        if (Array.isArray(b.cart)) { cartItems = b.cart; updateCartCount(); }
+        if (Array.isArray(b.wishlist)) { wishlistItems = b.wishlist; updateWishlistCount(); }
+        if (b.wallet) { walletCache = b.wallet; applyWalletCacheToDOM(); }
+        if (Array.isArray(b.orders)) {
+          ordersCache = b.orders;
+          const badge = document.getElementById('sideOrderCount');
+          if (badge) { badge.textContent = ordersCache.length; badge.style.display = ordersCache.length > 0 ? 'inline-block' : 'none'; }
+        }
+        if (Array.isArray(b.walletHistory)) walletHistCache = b.walletHistory;
+        if (b.earningHistory && typeof earnData !== 'undefined') earnData = b.earningHistory;
+        if (b.withdrawalHistory && typeof wdData !== 'undefined') wdData = b.withdrawalHistory;
+        if (b.sellerPlan !== undefined && b.sellerPlan !== null) sellerPlanCache = !!b.sellerPlan;
+        if (Array.isArray(b.sellerMy)) myReqCache = b.sellerMy;
+        if (Array.isArray(b.sellerProductStats)) myStatsCache = b.sellerProductStats;
+        if (b.sellerConfig && b.sellerConfig.categories && typeof sellCfg !== 'undefined') {
+          sellCfg = b.sellerConfig;
+          if (sellerPlanCache !== null) sellCfg.unlimited = !!sellerPlanCache;
+        }
+        if (b.contact && typeof b.contact === 'object') contactUnlockCache = b.contact;
+        return true;
+      } catch (e) { return false; }
+    }
 
     function renderProductSkeletons(count = 8) {
       const grid = document.getElementById('productGrid');
@@ -1614,62 +1669,63 @@
     }
 
     async function preloadUserData() {
-      if (!isLoggedIn) return;
+      if (!isLoggedIn || !userData || !userData.id) return;
+      // 0ms instant restore from localStorage cache
+      hydrateUserBundleCache();
+      try {
+        // 1 SINGLE fast Apps Script call instead of 13 separate calls
+        const b = await gsCall({ action: 'getUserBundle' });
+        if (b && b.success && b.user) {
+          const profileChanged = !userData || userData.profile_pic !== b.user.profile_pic || userData.name !== b.user.name;
+          userData = b.user;
+          gsSaveUser(b.user);
+          if (Array.isArray(b.cart)) { cartItems = b.cart; updateCartCount(); }
+          if (Array.isArray(b.wishlist)) { wishlistItems = b.wishlist; updateWishlistCount(); }
+          if (b.wallet && b.wallet.success !== false) { walletCache = b.wallet; applyWalletCacheToDOM(); }
+          if (Array.isArray(b.orders)) {
+            ordersCache = b.orders;
+            const badge = document.getElementById('sideOrderCount');
+            if (badge) { badge.textContent = ordersCache.length; badge.style.display = ordersCache.length > 0 ? 'inline-block' : 'none'; }
+          }
+          if (Array.isArray(b.walletHistory)) walletHistCache = b.walletHistory;
+          if (b.earningHistory && b.earningHistory.success !== false) earnData = b.earningHistory;
+          if (b.withdrawalHistory && b.withdrawalHistory.success !== false) {
+            const wd = b.withdrawalHistory;
+            wd.reqs = Array.isArray(b.withdrawalRequests) ? b.withdrawalRequests : [];
+            wdData = wd;
+          }
+          if (b.sellerPlan && b.sellerPlan.success !== false) sellerPlanCache = !!b.sellerPlan.unlimited;
+          if (b.sellerConfig && Array.isArray(b.sellerConfig.categories)) {
+            sellCfg = b.sellerConfig;
+            if (sellerPlanCache !== null) sellCfg.unlimited = !!sellerPlanCache;
+          }
+          if (Array.isArray(b.sellerMy)) myReqCache = b.sellerMy;
+          if (Array.isArray(b.sellerProductStats)) myStatsCache = b.sellerProductStats;
+          if (b.contact && typeof b.contact === 'object') contactUnlockCache = b.contact;
+          saveUserBundleCache();
+          if (profileChanged && typeof currentPage !== 'undefined' && currentPage === 'account') renderAccountPage();
+          return;
+        }
+      } catch (e) {}
+      // Fallback if Apps Script hasn't been redeployed with getUserBundle yet
       await Promise.allSettled([
         gsCall({ action: 'me' }).then(d => {
           if (d && d.user) {
             const changed = !userData || userData.profile_pic !== d.user.profile_pic || userData.name !== d.user.name;
-            userData = d.user;
-            gsSaveUser(d.user);
+            userData = d.user; gsSaveUser(d.user);
             if (changed && typeof currentPage !== 'undefined' && currentPage === 'account') renderAccountPage();
           }
         }),
         loadUserCart(),
         loadUserWishlist(),
-        apiCall('/api/wallet').then(w => {
-          walletCache = w;
-          applyWalletCacheToDOM();
-        }),
+        apiCall('/api/wallet').then(w => { walletCache = w; applyWalletCacheToDOM(); }),
         apiCall('/api/orders').then(d => {
           ordersCache = Array.isArray(d.orders) ? d.orders : [];
           const badge = document.getElementById('sideOrderCount');
           if (badge) { badge.textContent = ordersCache.length; badge.style.display = ordersCache.length > 0 ? 'inline-block' : 'none'; }
-        }),
-        gsFetch('/api/seller/config').then(r => r.json()).then(d => {
-          if (d && d.categories) {
-            sellCfg = d;
-            if (sellerPlanCache !== null) sellCfg.unlimited = !!sellerPlanCache;
-          }
-        }),
-        gsFetch('/api/seller/plan', { credentials: 'include' }).then(r => r.json()).then(pd => {
-          if (pd && pd.success !== false) {
-            sellerPlanCache = !!pd.unlimited;
-            if (sellCfg) sellCfg.unlimited = sellerPlanCache;
-          }
-        }),
-        gsFetch('/api/seller/my', { credentials: 'include' }).then(r => r.json()).then(d => {
-          if (d && Array.isArray(d.requests)) myReqCache = d.requests;
-        }),
-        gsFetch('/api/seller/product-stats', { credentials: 'include' }).then(r => r.json()).then(d => {
-          if (d && Array.isArray(d.products)) myStatsCache = d.products;
-        }),
-        gsFetch('/api/earning/history', { credentials: 'include' }).then(r => r.json()).then(d => {
-          if (d && d.success !== false) earnData = d;
-        }),
-        Promise.allSettled([
-          gsFetch('/api/withdrawal/history', { credentials: 'include' }).then(r => r.json()),
-          gsFetch('/api/withdrawal/requests', { credentials: 'include' }).then(r => r.json())
-        ]).then(([hr, rr]) => {
-          if (hr.status === 'fulfilled' && hr.value && hr.value.success !== false) {
-            const wd = hr.value;
-            wd.reqs = (rr.status === 'fulfilled' && rr.value && Array.isArray(rr.value.requests)) ? rr.value.requests : [];
-            wdData = wd;
-          }
-        }),
-        gsFetch('/api/wallet/history', { credentials: 'include' }).then(r => r.json()).then(d => {
-          if (d && Array.isArray(d.history)) walletHistCache = d.history;
         })
       ]);
+      saveUserBundleCache();
     }
 
     // Game Checker ON/OFF (admin Settings se). Jis game ka naam list me hai uska checker OFF hai.
@@ -3171,9 +3227,11 @@
 
     async function logoutUser() {
       try { await apiCall('/api/auth/logout', { method: 'POST' }); } catch (e) {}
+      try { if (userData && userData.id) localStorage.removeItem(userBundleKey(userData.id)); } catch (e) {}
       isLoggedIn = false;
       userData = null;
       walletCache = null;
+      contactUnlockCache = { unlocks: {}, phone: '', priceWa: 99, priceCall: 99 };
       ordersCache = null;
       myReqCache = null;
       myStatsCache = null;
@@ -3590,26 +3648,76 @@
         openLoginModal();
         return;
       }
-      // Har baar server se check: sirf jis product ka number ON hai usi par seedha Call/WhatsApp;
-      // naye product ya admin ke OFF karne par dobara payment
-      try {
-        const st = await apiCall('/api/contact-unlock/status?product_id=' + encodeURIComponent(productId) + '&type=' + encodeURIComponent(type));
-        if (st.unlocked) { gsPhone = st.phone; gsGo(type); return; }
-        if (st.price) gsPrice = st.price;
-        gsAmount = st.amount || st.price || gsPrice;
-      } catch (e) { return; }
+      const key = String(productId) + '_' + String(type);
+      const cachedUnlocked = !!(contactUnlockCache && contactUnlockCache.unlocks && contactUnlockCache.unlocks[key]);
+      if (cachedUnlocked && contactUnlockCache.phone) {
+        gsPhone = contactUnlockCache.phone;
+        gsGo(type);
+        // Silent background refresh
+        apiCall('/api/contact-unlock/status?product_id=' + encodeURIComponent(productId) + '&type=' + encodeURIComponent(type))
+          .then(st => {
+            if (st && st.unlocked) {
+              contactUnlockCache.unlocks[key] = true;
+              if (st.phone) contactUnlockCache.phone = st.phone;
+            } else if (st && st.unlocked === false && contactUnlockCache.unlocks) {
+              delete contactUnlockCache.unlocks[key];
+            }
+            saveUserBundleCache();
+          }).catch(() => {});
+        return;
+      }
+      // Instant 0ms payment popup using cached price
+      const cachedPrice = type === 'wa' ? Number(contactUnlockCache.priceWa || 0) : Number(contactUnlockCache.priceCall || 0);
+      if (cachedPrice > 0) gsPrice = cachedPrice;
+      gsAmount = cachedPrice || gsPrice;
       gsShowPay();
+      // Silent background verify so if already unlocked or price changed, update immediately
+      apiCall('/api/contact-unlock/status?product_id=' + encodeURIComponent(productId) + '&type=' + encodeURIComponent(type))
+        .then(st => {
+          if (!st) return;
+          if (st.unlocked && st.phone) {
+            contactUnlockCache.unlocks = contactUnlockCache.unlocks || {};
+            contactUnlockCache.unlocks[key] = true;
+            contactUnlockCache.phone = st.phone;
+            saveUserBundleCache();
+            gsPhone = st.phone;
+            gsClose();
+            gsGo(type);
+            return;
+          }
+          if (st.price) {
+            gsPrice = st.price;
+            gsAmount = st.amount || st.price;
+            if (type === 'wa') contactUnlockCache.priceWa = st.price;
+            else contactUnlockCache.priceCall = st.price;
+            saveUserBundleCache();
+            const payBtn = document.getElementById('gsPayBtn');
+            if (payBtn && !payBtn.disabled) payBtn.textContent = 'Pay ' + walletFmt(gsAmount);
+          }
+        }).catch(() => {});
     }
 
     async function gsPay() {
       const btn = document.getElementById('gsPayBtn');
       const reset = () => { if (btn) { btn.disabled = false; btn.textContent = 'Pay ' + walletFmt(gsAmount); } };
+      // Instant 0ms check if walletCache is available
+      if (walletCache !== null) {
+        const balance = Number(walletCache.balance) || 0;
+        apiCall('/api/wallet').then(w => { walletCache = w; applyWalletCacheToDOM(); saveUserBundleCache(); }).catch(() => {});
+        if (balance < gsAmount) {
+          gsClose();
+          walletShowNeedAmount(balance, gsAmount);
+          return;
+        }
+        gsShowConfirm(balance);
+        return;
+      }
       if (btn) { btn.disabled = true; btn.textContent = 'Please wait...'; }
       try {
         const wallet = await apiCall('/api/wallet');
+        walletCache = wallet;
         const balance = Number(wallet.balance) || 0;
         if (balance < gsAmount) {
-          // wallet me paise kam -> Add Amount par bhejo
           gsClose();
           walletShowNeedAmount(balance, gsAmount);
           return;
@@ -3640,6 +3748,11 @@
       try {
         const r = await apiCall('/api/contact-unlock/wallet-pay', { method: 'POST', body: { product_id: gsProductId, type: gsType } });
         gsPhone = r.phone;
+        contactUnlockCache.unlocks = contactUnlockCache.unlocks || {};
+        contactUnlockCache.unlocks[String(gsProductId) + '_' + String(gsType)] = true;
+        if (r.phone) contactUnlockCache.phone = r.phone;
+        if (walletCache && r.charged) { walletCache.balance = Math.max(0, (Number(walletCache.balance) || 0) - Number(r.charged)); applyWalletCacheToDOM(); }
+        saveUserBundleCache();
         gsShowNumber();
         if (r.charged) showToast('✅ ' + walletFmt(r.charged) + ' deducted from wallet');
       } catch (err) {
