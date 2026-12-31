@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -589,6 +590,313 @@
     .skel-btns{display:grid;grid-template-columns:1fr 1fr;gap:clamp(4px,.5vw,8px);margin-top:4px}
     .skel-btn{height:clamp(28px,4vh,40px);border-radius:clamp(14px,2vw,22px)}
     @keyframes skelShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+    /* ===== Sleek SVG Icons ===== */
+    .header-btn{display:inline-flex;align-items:center;justify-content:center}
+    .nv-ico{width:22px;height:22px;display:block;flex-shrink:0}
+    .header-plus-btn{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#6c3cff,#9b6bff);color:#fff!important;box-shadow:0 3px 10px rgba(108,60,255,.32);padding:0!important}
+    .header-plus-btn:hover{transform:scale(1.08);box-shadow:0 5px 14px rgba(108,60,255,.45)}
+    .header-plus-btn .nv-ico{width:18px;height:18px}
+    .bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+    .bottom-nav button b{display:flex;align-items:center;justify-content:center;width:28px;height:24px;border-radius:10px;transition:background .2s,transform .2s}
+    .bottom-nav button.active b{background:rgba(108,60,255,.12);transform:translateY(-1px)}
+    .bottom-nav button .nv-ico{width:20px;height:20px}
+    .side-menu-item .icon{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex-shrink:0}
+    .side-menu-item .icon .nv-ico{width:19px;height:19px}
+
+    /* ===== Dark Theme Toggle Row ===== */
+    .theme-toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px clamp(16px,3vw,28px);font-size:clamp(13px,1.2vw,16px);font-weight:600;cursor:pointer;user-select:none}
+    .theme-toggle-left{display:flex;align-items:center;gap:12px}
+    .theme-switch{position:relative;width:44px;height:24px;background:#d1d5db;border-radius:99px;transition:.25s;flex-shrink:0}
+    .theme-switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:.25s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+    body.dark-theme .theme-switch{background:#6c3cff}
+    body.dark-theme .theme-switch::after{transform:translateX(20px)}
+
+    /* ===== Dark Theme Palette ===== */
+    body.dark-theme{background:#0e0e16;color:#f1f1f7}
+    body.dark-theme header,
+    body.dark-theme .search-area,
+    body.dark-theme .categories-wrapper,
+    body.dark-theme .bottom-nav,
+    body.dark-theme .side-menu,
+    body.dark-theme .drawer,
+    body.dark-theme .detail-overlay,
+    body.dark-theme .modal,
+    body.dark-theme .card,
+    body.dark-theme .product,
+    body.dark-theme .why,
+    body.dark-theme .why-box{background:#171724!important;color:#f1f1f7!important;border-color:#2a2a3e!important}
+    body.dark-theme .product-img,
+    body.dark-theme .product-img img{background:#12121d!important}
+    body.dark-theme .product h3,
+    body.dark-theme .price{color:#f5f5fc!important}
+    body.dark-theme .category-name{color:#a88cff!important}
+    body.dark-theme .rating span,
+    body.dark-theme .old-price{color:#9ca0b8!important}
+    body.dark-theme .add{background:#1e1e30!important;color:#c9b8ff!important;border-color:#6c3cff!important}
+    body.dark-theme .wishlist-btn{background:#232338!important;color:#f1f1f7!important}
+    body.dark-theme .wishlist-btn.liked{color:#ff5c6c!important}
+    body.dark-theme .discount{background:rgba(16,185,129,.18)!important;color:#6ee7b7!important}
+    body.dark-theme .search{background:#1e1e30!important;border-color:#32324c!important}
+    body.dark-theme .search input{color:#f1f1f7!important}
+    body.dark-theme .search input::placeholder{color:#8c8ea6!important}
+    body.dark-theme .header-btn,
+    body.dark-theme .menu,
+    body.dark-theme .side-menu-close,
+    body.dark-theme .drawer-close,
+    body.dark-theme .side-menu-item{color:#f1f1f7!important}
+    body.dark-theme .side-menu-item:hover{background:#232338!important}
+    body.dark-theme .side-menu-divider,
+    body.dark-theme .side-menu-header,
+    body.dark-theme .side-menu-footer,
+    body.dark-theme .drawer-header{border-color:#2a2a3e!important}
+    body.dark-theme .category-icon{background:#232338!important;border-color:#32324c!important}
+    body.dark-theme .category{background:transparent}
+    @media(min-width:640px){
+      body.dark-theme .category{background:#1c1c2e!important;border-color:#2e2e46!important}
+    }
+    body.dark-theme .category.active .category-icon{background:#6c3cff!important;border-color:#6c3cff!important}
+    body.dark-theme .category p{color:#e2e2ef}
+    body.dark-theme .category.active p{color:#a88cff}
+    body.dark-theme .product-title,
+    body.dark-theme .price,
+    body.dark-theme h1,body.dark-theme h2,body.dark-theme h3{color:#f5f5fc}
+    body.dark-theme .bottom-nav button{color:#9ca0b8}
+    body.dark-theme .bottom-nav button.active{color:#a88cff}
+    body.dark-theme .bottom-nav button.active b{background:rgba(156,124,255,.18)}
+    body.dark-theme input:not([type="checkbox"]):not([type="radio"]),
+    body.dark-theme select,
+    body.dark-theme textarea{background:#1e1e30;color:#f1f1f7;border-color:#32324c}
+    body.dark-theme .card div[style*="background:#f7f7f8"],
+    body.dark-theme .card div[style*="background:#f0ecff"],
+    body.dark-theme .card div[style*="background:#e9f8ef"],
+    body.dark-theme .card div[style*="background:#fff4ec"]{background:#212136!important;color:#f1f1f7!important}
+    body.dark-theme .add-cart,
+    body.dark-theme .outline-btn{background:#1e1e30;color:#c9b8ff;border-color:#6c3cff}
+    body.dark-theme .skel-card{background:#171724;border-color:#2a2a3e}
+    body.dark-theme .skel-box{background:linear-gradient(90deg,#1f1f30 25%,#2a2a42 50%,#1f1f30 75%);background-size:200% 100%}
+
+    /* Dark Theme: Product Detail Page */
+    body.dark-theme .detail-overlay,
+    body.dark-theme .gallery-slider,body.dark-theme .gallery-slider .slide{background:#12121d!important}
+    body.dark-theme .detail-container,
+    body.dark-theme .detail-header{background:#12121e!important;color:#f1f1f7!important;border-color:#2a2a3e!important}
+    body.dark-theme .detail-header button,
+    body.dark-theme .detail-header .logo,
+    body.dark-theme .detail-back,
+    body.dark-theme .detail-price .current,
+    body.dark-theme .detail-info h2,
+    body.dark-theme .detail-info h1,
+    body.dark-theme .related-section h4,
+    body.dark-theme .related-grid .related-item .r-name{color:#f5f5fc!important}
+    body.dark-theme .detail-price .old{color:#9ca0b8!important}
+    body.dark-theme .detail-price .off{background:rgba(239,68,68,.2)!important;color:#fca5a5!important}
+    body.dark-theme .detail-desc{background:#1d1b33!important;border-color:#352f61!important}
+    body.dark-theme .detail-desc h4{color:#b9a5ff!important}
+    body.dark-theme .detail-desc p{color:#d7d5eb!important}
+    body.dark-theme .detail-actions .wish,
+    body.dark-theme .detail-actions .add-d{background:#1e1e30!important;color:#c9b8ff!important;border-color:#6c3cff!important}
+    body.dark-theme .detail-actions .chk-d{background:#262048!important;color:#c9b8ff!important;border-color:#443980!important}
+    body.dark-theme .detail-share-btn{background:#1e1d36!important;color:#c9b8ff!important;border-color:#352f61!important}
+    body.dark-theme .perk{background:#1b1b2b!important;color:#f1f1f7!important;border-color:#2f2f46!important}
+    body.dark-theme .perk i{background:#25253a!important}
+    body.dark-theme .perk-note{background:rgba(225,29,72,.16)!important;border-color:rgba(244,63,94,.4)!important;color:#fda4af!important}
+    body.dark-theme .perks-arrow{background:#232338!important;color:#f1f1f7!important;border-color:#3a3a54!important}
+    body.dark-theme .related-grid .related-item{background:#1b1b2b!important;border-color:#2c2c42!important}
+    body.dark-theme .related-grid .related-item img{background:#12121d!important}
+    body.dark-theme .related-grid .related-item .r-price{color:#b9a5ff!important}
+
+    /* Dark Theme: Login / Signup Modal */
+    body.dark-theme .login-modal{background:#171724!important;color:#f1f1f7!important;border:1px solid #2a2a3e}
+    body.dark-theme .login-modal .modal-header h2{color:#f5f5fc!important}
+    body.dark-theme .login-modal .modal-close{background:#25253a!important;color:#d1d5db!important}
+    body.dark-theme .login-modal .modal-close:hover{background:#32324c!important;color:#fff!important}
+    body.dark-theme .login-modal .lm-sub,
+    body.dark-theme .login-modal .auth-form .switch-link{color:#a1a5bd!important}
+    body.dark-theme .login-modal .auth-toggle{background:#212136!important}
+    body.dark-theme .login-modal .auth-toggle button{color:#a1a5bd!important}
+    body.dark-theme .login-modal .auth-toggle button.active{background:#6c3cff!important;color:#fff!important;box-shadow:0 2px 8px rgba(108,60,255,.35)!important}
+    body.dark-theme .login-modal .auth-form .form-group label{color:#e2e4f0!important}
+    body.dark-theme .login-modal .auth-form .form-group input,
+    body.dark-theme .login-modal .auth-form .form-group select{background:#1e1e30!important;color:#f5f5fc!important;border-color:#32324c!important}
+    body.dark-theme .login-modal .auth-form .switch-link a{color:#a88cff!important}
+
+    /* Dark Theme: Account & Card Outline Buttons */
+    body.dark-theme .card button[style*="background:#fff"]{background:#1e1e30!important;color:#c9b8ff!important;border-color:#6c3cff!important}
+
+    /* Dark Theme: Delivery Address Modal */
+    body.dark-theme .address-modal{background:#171724!important;color:#f1f1f7!important;border:1px solid #2a2a3e}
+    body.dark-theme .address-modal .modal-header h2,
+    body.dark-theme .address-modal .modal-close{color:#f5f5fc!important}
+    body.dark-theme .address-modal .form-group label{color:#e2e4f0!important}
+    body.dark-theme .address-modal .form-group input,
+    body.dark-theme .address-modal .form-group select,
+    body.dark-theme .address-modal div[style*="background:#fafafc"],
+    body.dark-theme .address-modal div[style*="background:#f7f7f8"],
+    body.dark-theme .address-modal div[style*="background:#f5f5f7"]{background:#1e1e30!important;color:#f5f5fc!important;border-color:#32324c!important}
+
+    /* Dark Theme: Checkout Step 1 (Review Order) */
+    body.dark-theme .review-overlay{background:#0e0e16!important}
+    body.dark-theme .review-container,
+    body.dark-theme .review-header{background:#171724!important;color:#f1f1f7!important;border-color:#2a2a3e!important}
+    body.dark-theme .review-header .back-btn,
+    body.dark-theme .review-header .title,
+    body.dark-theme .review-offer-banner .label,
+    body.dark-theme .review-product-card .info .name,
+    body.dark-theme .review-product-card .info .price-row .current,
+    body.dark-theme .review-seller strong,
+    body.dark-theme .review-delivery .est,
+    body.dark-theme .review-price-details .row.total,
+    body.dark-theme .review-total-bar .amount{color:#f5f5fc!important}
+    body.dark-theme .review-offer-banner{background:#231d40!important;border-color:#3c316e!important}
+    body.dark-theme .review-offer-banner .amount{color:#b9a5ff!important}
+    body.dark-theme .review-product-card,
+    body.dark-theme .review-total-bar{background:#1e1e30!important;border-color:#2f2f46!important}
+    body.dark-theme .review-product-card .img{background:#12121d!important}
+    body.dark-theme .review-product-card .info .price-row .old,
+    body.dark-theme .review-product-card .info .meta,
+    body.dark-theme .review-seller,
+    body.dark-theme .review-delivery .address,
+    body.dark-theme .review-price-details .row,
+    body.dark-theme .review-total-bar .label{color:#b4b8ce!important}
+    body.dark-theme .review-seller,
+    body.dark-theme .review-delivery,
+    body.dark-theme .review-price-details,
+    body.dark-theme .review-price-details .row.total{border-color:#2a2a3e!important}
+    body.dark-theme .review-actions .view-price-btn{background:#1e1e30!important;color:#c9b8ff!important;border-color:#6c3cff!important}
+
+    /* Dark Theme: Checkout Step 2 (Payment Method) */
+    body.dark-theme .payment-overlay{background:#0e0e16!important}
+    body.dark-theme .payment-container,
+    body.dark-theme .payment-header{background:#171724!important;color:#f1f1f7!important;border-color:#2a2a3e!important}
+    body.dark-theme .payment-header .back-btn,
+    body.dark-theme .payment-header .title,
+    body.dark-theme .payment-offer-banner .label,
+    body.dark-theme .payment-method-card .method-name,
+    body.dark-theme .payment-method-card .method-price,
+    body.dark-theme .payment-price-details .row.total,
+    body.dark-theme .payment-total-bar .amount{color:#f5f5fc!important}
+    body.dark-theme .payment-header .step,
+    body.dark-theme .payment-method-card .method-sub,
+    body.dark-theme .payment-price-details .row,
+    body.dark-theme .payment-total-bar .label{color:#b4b8ce!important}
+    body.dark-theme .payment-offer-banner{background:#231d40!important;border-color:#3c316e!important}
+    body.dark-theme .payment-method-card,
+    body.dark-theme .payment-total-bar{background:#1e1e30!important;border-color:#2f2f46!important}
+    body.dark-theme .payment-method-card.active{background:#261f47!important;border-color:#6c3cff!important}
+    body.dark-theme .payment-price-details,
+    body.dark-theme .payment-price-details .row.total{border-color:#2a2a3e!important}
+    body.dark-theme .payment-discount-badge{background:rgba(16,185,129,.16)!important;color:#6ee7b7!important}
+
+    /* Dark Theme: Inline Popups (Wallet, Contact, History, Sell) */
+    body.dark-theme #walletOverlay > div,
+    body.dark-theme #gsOverlay > div,
+    body.dark-theme #histOverlay > div,
+    body.dark-theme #sellOverlay > div{background:#171724!important;color:#f1f1f7!important;border:1px solid #2a2a3e}
+    body.dark-theme #walletOverlay h2,
+    body.dark-theme #gsOverlay h2,
+    body.dark-theme #histOverlay h2,
+    body.dark-theme #sellOverlay h2{color:#f5f5fc!important}
+    body.dark-theme #walletOverlay p,
+    body.dark-theme #gsOverlay p,
+    body.dark-theme #histOverlay p,
+    body.dark-theme #sellOverlay p,
+    body.dark-theme #sellOverlay label{color:#c4c7da!important}
+    body.dark-theme #walletOverlay button[style*="background:#fff"],
+    body.dark-theme #gsOverlay button[style*="background:#fff"],
+    body.dark-theme #histOverlay button[style*="background:#fff"],
+    body.dark-theme #sellOverlay button[style*="background:#fff"]{background:#232338!important;color:#f1f1f7!important;border-color:#3a3a54!important}
+
+    /* Dark Theme: Contact Number Unlock Modal (#gsPayOverlay) */
+    body.dark-theme #gsPayOverlay > div{background:#171724!important;color:#f1f1f7!important;border:1px solid #2a2a3e}
+    body.dark-theme #gsPayOverlay h2{color:#f5f5fc!important}
+    body.dark-theme #gsPayOverlay p{color:#c4c7da!important}
+    body.dark-theme #gsPayOverlay button[style*="background:#fff"]{background:#232338!important;color:#f1f1f7!important;border-color:#3a3a54!important}
+
+    /* Dark Theme: Add Your Product Modal (#sellOverlay) inputs, boxes & close button */
+    body.dark-theme #sellOverlay input:not([type="checkbox"]):not([type="radio"]),
+    body.dark-theme #sellOverlay select,
+    body.dark-theme #sellOverlay textarea{background:#1e1e30!important;color:#f5f5fc!important;border-color:#32324c!important}
+    body.dark-theme #sellOverlay input::placeholder,
+    body.dark-theme #sellOverlay textarea::placeholder{color:#8c8ea6!important}
+    body.dark-theme #sellOverlay button[onclick="closeSellModal()"]{color:#e2e4f0!important}
+    body.dark-theme #sellOverlay div[style*="background:#f3efff"],
+    body.dark-theme #sellOverlay div[style*="background:#f0ecff"],
+    body.dark-theme #sellOverlay #sellFeeLine{background:#231d40!important;border-color:#3c316e!important;color:#e4dcff!important}
+    body.dark-theme #sellOverlay div[style*="color:#4b2bbf"]{color:#c9b8ff!important}
+    body.dark-theme #sellOverlay div[style*="color:#666"]{color:#b8bad0!important}
+    body.dark-theme #sellOverlay div[style*="background:#e9f8ef"]{background:rgba(16,185,129,.18)!important;color:#6ee7b7!important}
+
+    /* Dark Theme: Product Stats select dropdown & My Requests / Product Stats buttons */
+    body.dark-theme #statsCatSelect,
+    body.dark-theme #sellInlineBox select,
+    body.dark-theme #sellInlineBox input{background:#1e1e30!important;color:#f5f5fc!important;border-color:#32324c!important}
+    body.dark-theme button[data-sellkey][style*="255, 255, 255"],
+    body.dark-theme button[data-sellkey][style*="#fff"]{background:#1e1e30!important;color:#c9b8ff!important;border-color:#6c3cff!important}
+
+    /* Dark Theme: Filter pills (All, 18+, Free, Male, Female), Deal chips, Game Checker button */
+    body.dark-theme #toyFilterBar button,
+    body.dark-theme .deal-chip{background:#1e1e30!important;color:#e2e4f0!important;border-color:#353552!important}
+    body.dark-theme #toyFilterBar button.active,
+    body.dark-theme .deal-chip.active{background:#6c3cff!important;color:#fff!important;border-color:#6c3cff!important}
+    body.dark-theme #toyFilterBar .tf-sep{background:#353552!important}
+    body.dark-theme .product-buttons .gamecheck-btn{background:#231d40!important;color:#c9b8ff!important;border-color:#443980!important}
+    body.dark-theme .deal-item{background:#1e1e30!important;border:1px solid #2f2f46!important}
+    body.dark-theme .deal-item > div{background:#12121d!important}
+    body.dark-theme .deal-item h4{color:#f5f5fc!important}
+    body.dark-theme .deal-item b{color:#a88cff!important}
+
+    /* Dark Theme: Withdrawal Modal select & inputs */
+    body.dark-theme #walletOverlay select,
+    body.dark-theme #walletOverlay input{background:#1e1e30!important;color:#f5f5fc!important;border-color:#32324c!important}
+    body.dark-theme #walletOverlay input::placeholder{color:#8c8ea6!important}
+
+    /* Dark Theme: Order Details Overlay */
+    body.dark-theme .order-detail-overlay{background:#0e0e16!important}
+    body.dark-theme .order-detail-container,
+    body.dark-theme .order-detail-header{background:#171724!important;color:#f1f1f7!important;border-color:#2a2a3e!important}
+    body.dark-theme .order-detail-header .back-btn,
+    body.dark-theme .order-detail-header .title,
+    body.dark-theme .order-product-card .info .name,
+    body.dark-theme .order-product-card .info .price,
+    body.dark-theme .order-meta strong,
+    body.dark-theme .order-delivery .est,
+    body.dark-theme .countdown-modal .cd-title{color:#f5f5fc!important}
+    body.dark-theme .order-product-card{background:#1e1e30!important;border-color:#2f2f46!important}
+    body.dark-theme .order-product-card .img{background:#12121d!important}
+    body.dark-theme .order-meta,
+    body.dark-theme .order-delivery .address,
+    body.dark-theme .order-delivery .delivery-status-text,
+    body.dark-theme .order-actions .cancel-note,
+    body.dark-theme .countdown-modal .cd-sub{color:#b4b8ce!important}
+    body.dark-theme .order-meta,
+    body.dark-theme .order-delivery{border-color:#2a2a3e!important}
+    body.dark-theme .order-delivery .edit-address-btn{background:#1e1e30!important;color:#c9b8ff!important;border-color:#6c3cff!important}
+    body.dark-theme .order-actions .close-btn{background:#232338!important;color:#f1f1f7!important}
+    body.dark-theme .order-completed-badge{background:rgba(16,185,129,.16)!important;color:#6ee7b7!important}
+    body.dark-theme .order-detail-body div[style*="background:#f0ecff"],
+    body.dark-theme .order-detail-body div[style*="background:#f3efff"],
+    body.dark-theme .order-detail-body div[style*="background:#fafafc"]{background:#231d40!important;color:#e4dcff!important;border-color:#3c316e!important}
+    body.dark-theme .order-detail-body span[style*="background:#e8e3ff"],
+    body.dark-theme .order-detail-body span[style*="background:#ede9fe"],
+    body.dark-theme .order-detail-body span[style*="background:#f0ecff"]{background:#2d2552!important;color:#d6ccff!important}
+    body.dark-theme .countdown-modal{background:#171724!important;color:#f1f1f7!important;border:1px solid #2a2a3e}
+    body.dark-theme #gsTimerBox{background:#231d40!important;color:#e4dcff!important;border:1px solid #3c316e!important}
+    body.dark-theme #gsTimerBox span[style*="background:#e3dcff"]{background:#302759!important;color:#d6ccff!important}
+    body.dark-theme #histOverlay button[onclick="histClose()"]{color:#e2e4f0!important}
+    body.dark-theme #histOverlay button[style*="background:#fff"],
+    body.dark-theme #histOverlay button[style*="background: #fff"],
+    body.dark-theme #histOverlay button[style*="255, 255, 255"]{background:#1e1e30!important;color:#c9b8ff!important;border-color:#443980!important}
+
+    /* Dark Theme: QR Payment Modal (#qrPayOverlay) — QR box stays white for scanning */
+    body.dark-theme .qrpay-modal{background:#171724!important;color:#f1f1f7!important;border:1px solid #2a2a3e}
+    body.dark-theme .qrpay-head h2,
+    body.dark-theme .qrpay-label{color:#f5f5fc!important}
+    body.dark-theme .qrpay-close{background:#25253a!important;color:#e2e4f0!important}
+    body.dark-theme .qrpay-note{background:#231d40!important;color:#e4dcff!important;border-color:#3c316e!important}
+    body.dark-theme .qrpay-file{background:#1e1e30!important;border-color:#443980!important}
+    body.dark-theme .qrpay-file-name{color:#b4b8ce!important}
+    body.dark-theme .qrpay-input{background:#1e1e30!important;color:#f5f5fc!important;border-color:#32324c!important}
+    body.dark-theme .qrpay-qrbox{background:#fff!important;border-color:#32324c!important}
   </style>
 </head>
 <body>
@@ -608,6 +916,14 @@
       <button class="side-menu-item" onclick="closeMenu(); openDrawer('wishlist')"><span class="icon">❤️</span> Wishlist<span class="badge" id="sideWishlistCount">0</span></button>
       <button class="side-menu-item" onclick="closeMenu(); openDrawer('cart')"><span class="icon">🛒</span> Cart<span class="badge" id="sideCartCount">0</span></button>
       <button class="side-menu-item" onclick="closeMenu(); navigateTo('deals')"><span class="icon">🔥</span> Deals</button>
+      <div class="side-menu-divider"></div>
+      <div class="theme-toggle-row" id="darkThemeToggle" onclick="toggleDarkTheme()" role="switch" aria-checked="false">
+        <span class="theme-toggle-left">
+          <span class="icon">🌙</span>
+          <span>Dark Theme</span>
+        </span>
+        <span class="theme-switch" aria-hidden="true"></span>
+      </div>
       <div class="side-menu-divider"></div>
       <button class="side-menu-item" onclick="closeMenu(); navigateTo('contact')"><span class="icon">📞</span> Contact Us</button>
       <button class="side-menu-item" onclick="closeMenu(); navigateTo('about')"><span class="icon">ℹ️</span> About Us</button>
@@ -630,9 +946,9 @@
       <button class="menu" id="menuBtn" onclick="toggleMenu()">☰</button>
       <div class="logo">NOV<span>ORA</span></div>
       <div class="account">
-        <button class="header-btn" onclick="openSellModal()" title="Add Product" style="font-size:20px;">➕</button>
-        <button class="header-btn" onclick="openDrawer('wishlist')">♡<span class="wishlist-number" id="headerWishlistCount">0</span></button>
-        <button class="header-btn" onclick="openDrawer('cart')">🛒<span class="cart-number" id="headerCartCount">0</span></button>
+        <button class="header-btn header-plus-btn" onclick="openSellModal()" title="Add Product" aria-label="Add Product"><svg class="nv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="header-btn" onclick="openDrawer('wishlist')" title="Wishlist" aria-label="Wishlist"><svg class="nv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg><span class="wishlist-number" id="headerWishlistCount">0</span></button>
+        <button class="header-btn" onclick="openDrawer('cart')" title="Cart" aria-label="Cart"><svg class="nv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/></svg><span class="cart-number" id="headerCartCount">0</span></button>
       </div>
     </div>
     <div class="search-area" id="searchArea">
@@ -950,8 +1266,8 @@
         <button class="back-btn" onclick="closeDetail()">←</button>
         <div class="logo">NOV<span>ORA</span></div>
         <div class="account">
-          <button class="header-btn" onclick="toggleWishlistDetail()">♡</button>
-          <button class="header-btn" onclick="addToCart(currentDetailId)">🛒</button>
+          <button class="header-btn" onclick="toggleWishlistDetail()" title="Wishlist" aria-label="Wishlist"><svg class="nv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg></button>
+          <button class="header-btn" onclick="addToCart(currentDetailId)" title="Cart" aria-label="Cart"><svg class="nv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/></svg></button>
         </div>
       </div>
       <div class="gallery-slider" id="gallerySlider">
@@ -1012,14 +1328,27 @@
 
   <!-- ===== BOTTOM NAV ===== -->
   <nav class="bottom-nav" id="bottomNav">
-    <button class="active" onclick="navigateTo('home')" data-page="home"><b>⌂</b>Home</button>
-    <button onclick="navigateTo('orders')" data-page="orders"><b>▣</b>Orders</button>
-    <button onclick="navigateTo('account')" data-page="account"><b>♙</b>Account</button>
+    <button class="active" onclick="navigateTo('home')" data-page="home"><b><svg class="nv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5h3V21H18a1 1 0 0 0 1-1V9.5"/></svg></b>Home</button>
+    <button onclick="navigateTo('orders')" data-page="orders"><b><svg class="nv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></b>Orders</button>
+    <button onclick="navigateTo('account')" data-page="account"><b><svg class="nv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg></b>Account</button>
   </nav>
 
   <div class="toast" id="toast">Done</div>
 
   <script>
+    // Dark Theme Toggle & Persistence
+    function applyDarkTheme(isDark) {
+      document.body.classList.toggle('dark-theme', !!isDark);
+      const t = document.getElementById('darkThemeToggle');
+      if (t) t.setAttribute('aria-checked', isDark ? 'true' : 'false');
+    }
+    function toggleDarkTheme() {
+      const next = !document.body.classList.contains('dark-theme');
+      applyDarkTheme(next);
+      try { localStorage.setItem('novora_theme', next ? 'dark' : 'light'); } catch (e) {}
+    }
+    try { if (localStorage.getItem('novora_theme') === 'dark') applyDarkTheme(true); } catch (e) {}
+
     // ============================================================
     // 🔍 SEARCH HISTORY — USER SPECIFIC
     // ============================================================
@@ -2596,8 +2925,10 @@
     // ============================================================
     // 📋 MY REQUESTS (account) + 🧾 WALLET HISTORY (account)
     // ============================================================
+    let histReqToken = 0;
     function histOpen(title, bodyHtml) {
       histClose();
+      histReqToken++;
       const ov = document.createElement('div');
       ov.id = 'histOverlay';
       ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10060;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px;';
@@ -2609,7 +2940,7 @@
         '</div>';
       document.body.appendChild(ov);
     }
-    function histClose() { const o = document.getElementById('histOverlay'); if (o) o.remove(); }
+    function histClose() { histReqToken++; const o = document.getElementById('histOverlay'); if (o) o.remove(); }
     function histDate(v) {
       const d = new Date(String(v).replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(String(v)) ? '' : 'Z'));
       return isNaN(d) ? '' : d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -2671,18 +3002,21 @@
           (r.created_at ? '<br><span style="color:#999;font-size:12px;">' + sellEsc(histDate(r.created_at)) + '</span>' : '') +
         '</div>').join('');
     }
+    let sellInlineToken = 0;
     async function openMyRequests() {
       if (!isLoggedIn) { showToast('Please login first'); openLoginModal(); return; }
-      if (!sellInlineOpen('req')) return;
+      if (!sellInlineOpen('req')) { sellInlineToken++; return; }
+      const myTok = ++sellInlineToken;
       if (myReqCache !== null) renderMyRequestsList(myReqCache);
       try {
         const res = await gsFetch(`${API_BASE}/api/seller/my`, { credentials: 'include' });
         const d = await res.json();
         if (!res.ok) throw new Error(d.error || 'Could not load');
         myReqCache = d.requests || [];
+        if (myTok !== sellInlineToken) return;
         renderMyRequestsList(myReqCache);
       } catch (e) {
-        if (myReqCache === null) {
+        if (myReqCache === null && myTok === sellInlineToken) {
           const box = document.getElementById('sellInlineBody');
           if (box) box.innerHTML = '<p style="color:#c0392b;text-align:center;">❌ ' + sellEsc(e.message || 'Could not load') + '</p>';
         }
@@ -2782,7 +3116,8 @@
     }
     async function openMyProductStats() {
       if (!isLoggedIn) { showToast('Please login first'); openLoginModal(); return; }
-      if (!sellInlineOpen('stats')) return;
+      if (!sellInlineOpen('stats')) { sellInlineToken++; return; }
+      const myTok = ++sellInlineToken;
       if (myStatsCache !== null) {
         statsData = myStatsCache;
         statsCat = ''; statsSub = 'all'; statsGender = ''; statsQuery = '';
@@ -2793,11 +3128,12 @@
         const d = await res.json();
         if (!res.ok) throw new Error(d.error || 'Could not load');
         myStatsCache = d.products || [];
+        if (myTok !== sellInlineToken) return;
         statsData = myStatsCache;
         statsCat = ''; statsSub = 'all'; statsGender = ''; statsQuery = '';
         if (document.getElementById('sellInlineBody')) statsRender();
       } catch (e) {
-        if (myStatsCache === null) {
+        if (myStatsCache === null && myTok === sellInlineToken) {
           const box = document.getElementById('sellInlineBody');
           if (box) box.innerHTML = '<p style="color:#c0392b;text-align:center;">❌ ' + sellEsc(e.message || 'Could not load') + '</p>';
         }
@@ -2839,18 +3175,18 @@
     async function openEarningHistory() {
       if (!isLoggedIn) { showToast('Please login first'); openLoginModal(); return; }
       histOpen('💸 My Earning', '<p style="color:#999;text-align:center;">Loading...</p>');
+      const myTok = histReqToken;
       if (earnData !== null) { earnTab = 'total'; earnRender(); }
       try {
         const res = await gsFetch(`${API_BASE}/api/earning/history`, { credentials: 'include' });
         const d = await res.json();
         if (!res.ok) throw new Error(d.error || 'Could not load');
-        const box = document.getElementById('histBody');
-        if (!box) return;
         earnData = d;
+        if (myTok !== histReqToken || !document.getElementById('histBody')) return;
         earnTab = 'total';
         earnRender();
       } catch (e) {
-        if (earnData === null) {
+        if (earnData === null && myTok === histReqToken) {
           const box = document.getElementById('histBody');
           if (box) box.innerHTML = '<p style="color:#c0392b;text-align:center;">❌ ' + sellEsc(e.message || 'Could not load') + '</p>';
         }
@@ -2861,6 +3197,7 @@
     async function openWithdrawalHistory() {
       if (!isLoggedIn) { showToast('Please login first'); openLoginModal(); return; }
       histOpen('🏧 My Withdrawal', '<p style="color:#999;text-align:center;">Loading...</p>');
+      const myTok = histReqToken;
       if (wdData !== null) { wdTab = 'total'; wdRender(); }
       try {
         const [res, rr] = await Promise.all([
@@ -2869,17 +3206,18 @@
         ]);
         const d = await res.json();
         if (!res.ok) throw new Error(d.error || 'Could not load');
-        if (!document.getElementById('histBody')) return;
-        wdData = d; wdTab = 'total';
+        wdData = d;
         if (rr && rr.ok) {
           const rd = await rr.json().catch(() => ({}));
           wdData.reqs = Array.isArray(rd.requests) ? rd.requests : [];
         } else {
           wdData.reqs = [];
         }
+        if (myTok !== histReqToken || !document.getElementById('histBody')) return;
+        wdTab = 'total';
         wdRender();
       } catch (e) {
-        if (wdData === null) {
+        if (wdData === null && myTok === histReqToken) {
           const box = document.getElementById('histBody');
           if (box) box.innerHTML = '<p style="color:#c0392b;text-align:center;">❌ ' + sellEsc(e.message || 'Could not load') + '</p>';
         }
@@ -3056,15 +3394,17 @@
     async function openWalletHistory() {
       if (!isLoggedIn) { showToast('Please login first'); openLoginModal(); return; }
       histOpen('🧾 Wallet History', '<p style="color:#999;text-align:center;">Loading...</p>');
+      const myTok = histReqToken;
       if (walletHistCache !== null) renderWalletHistoryList(walletHistCache);
       try {
         const res = await gsFetch(`${API_BASE}/api/wallet/history`, { credentials: 'include' });
         const d = await res.json();
         if (!res.ok) throw new Error(d.error || 'Could not load');
         walletHistCache = d.history || [];
+        if (myTok !== histReqToken || !document.getElementById('histBody')) return;
         renderWalletHistoryList(walletHistCache);
       } catch (e) {
-        if (walletHistCache === null) {
+        if (walletHistCache === null && myTok === histReqToken) {
           const box = document.getElementById('histBody');
           if (box) box.innerHTML = '<p style="color:#c0392b;text-align:center;">❌ ' + sellEsc(e.message || 'Could not load') + '</p>';
         }
@@ -4871,8 +5211,8 @@
       const wdTxt = walletCache ? walletFmt(walletCache.withdrawal || 0) : '...';
       content.innerHTML =
         `<div class="page-content"><h1>👤 My Account</h1>${isLoggedIn ? `
-        <div class="card"><div style="display:flex;align-items:center;gap:clamp(14px,3vw,30px);padding:6px 0;flex-wrap:wrap;"><div style="position:relative;width:clamp(56px,8vw,90px);height:clamp(56px,8vw,90px);flex-shrink:0;"><div style="width:100%;height:100%;border-radius:50%;background:#6c3cff;color:white;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,4vw,44px);overflow:hidden;">${userData?.profile_pic ? `<img src="${userData.profile_pic}" alt="Profile" style="width:100%;height:100%;object-fit:cover;">` : '👤'}</div><button onclick="document.getElementById('profilePicInput').click()" title="Change photo" style="position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#fff;cursor:pointer;font-size:14px;padding:0;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.25);">📷</button><input type="file" id="profilePicInput" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="uploadProfilePic(this)"></div><div><h2 style="font-size:clamp(18px,2.2vw,28px);">${userData?.name || 'User'}</h2><p style="color:#999;font-size:clamp(12px,1vw,16px);">${userData?.email || userData?.phone || 'Logged In'}</p><button onclick="logoutUser()" style="margin-top:8px;padding:6px 20px;background:#ff4757;color:white;border:0;border-radius:20px;cursor:pointer;font-size:12px;font-weight:bold;">Logout</button></div></div></div>
-        <div class="card"><h3>📋 Account Details</h3><div style="display:grid;gap:8px;margin-top:12px;"><div style="display:flex;justify-content:space-between;padding:clamp(10px,1.2vh,16px);background:#f7f7f8;border-radius:10px;flex-wrap:wrap;gap:6px;"><span>👤 Name</span><span style="color:#999;">${userData?.name || '-'}</span></div><div style="display:flex;justify-content:space-between;padding:clamp(10px,1.2vh,16px);background:#f7f7f8;border-radius:10px;flex-wrap:wrap;gap:6px;"><span>📧 Email</span><span style="color:#999;">${userData?.email || '-'}</span></div><div style="display:flex;justify-content:space-between;padding:clamp(10px,1.2vh,16px);background:#f7f7f8;border-radius:10px;flex-wrap:wrap;gap:6px;"><span>📱 Phone</span><span style="color:#999;">${userData?.phone || '-'}</span></div></div></div><div class="card"><h3>💰 My Wallet</h3><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:clamp(10px,1.2vh,16px);background:#f0ecff;border-radius:12px;margin-top:12px;"><span>Available Balance</span><span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><b id="walletBalanceText" style="font-size:20px;color:#6c3cff;">${balTxt}</b><button onclick="openWithdrawRequest()" style="padding:6px 12px;background:#fff;color:#6c3cff;border:2px solid #6c3cff;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;">Withdrawal</button></span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:clamp(10px,1.2vh,16px);background:#e9f8ef;border-radius:12px;margin-top:10px;"><span>💸 My Earning</span><span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><b id="walletEarningText" style="font-size:20px;color:#1a9b4b;">${earnTxt}</b><button onclick="openEarningHistory()" style="padding:6px 12px;background:#fff;color:#1a9b4b;border:2px solid #1a9b4b;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;">History</button></span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:clamp(10px,1.2vh,16px);background:#fff4ec;border-radius:12px;margin-top:10px;"><span>🏧 My Withdrawal</span><span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><b id="walletWithdrawalText" style="font-size:20px;color:#d35400;">${wdTxt}</b><button onclick="openWithdrawalHistory()" style="padding:6px 12px;background:#fff;color:#d35400;border:2px solid #d35400;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;">History</button></span></div><div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;"><input id="walletAmountInput" type="number" min="1" step="1" placeholder="Enter amount" style="flex:1;min-width:140px;padding:12px;border:2px solid #e4ddff;border-radius:12px;font-size:15px;outline:none;"><button id="walletAddBtn" onclick="addWalletAmount()" style="padding:12px 22px;background:#6c3cff;color:#fff;border:0;border-radius:12px;font-weight:700;cursor:pointer;">➕ Add Amount</button><button onclick="openWalletHistory()" style="padding:12px 18px;background:#fff;color:#6c3cff;border:2px solid #6c3cff;border-radius:12px;font-weight:700;cursor:pointer;">🧾 Wallet History</button></div><p style="font-size:12px;color:#999;margin-top:8px;">The payment gateway (UPI, Card, Net Banking) works only here under Add Amount. Order payments are deducted from this balance.</p></div><div class=\"card\"><h3>🛍️ Sell Your Product</h3><p style=\"font-size:13px;color:#777;margin:8px 0 12px;\"></p><button onclick=\"openSellModal()\" style=\"padding:12px 22px;background:#6c3cff;color:#fff;border:0;border-radius:12px;font-weight:700;cursor:pointer;\">➕ Add Product</button> <button data-sellkey=\"req\" onclick=\"openMyRequests()\" style=\"padding:12px 18px;background:#fff;color:#6c3cff;border:2px solid #6c3cff;border-radius:12px;font-weight:700;cursor:pointer;margin-left:6px;\">📋 My Requests</button> <button data-sellkey=\"stats\" onclick=\"openMyProductStats()\" style=\"padding:12px 18px;background:#fff;color:#6c3cff;border:2px solid #6c3cff;border-radius:12px;font-weight:700;cursor:pointer;margin-left:6px;\">📊 Product Stats</button><div id=\"sellInlineBox\" style=\"display:none;margin-top:14px;\"></div></div>` : `
+        <div class="card"><div style="display:flex;align-items:center;gap:clamp(14px,3vw,30px);padding:6px 0;flex-wrap:wrap;"><div style="position:relative;width:clamp(56px,8vw,90px);height:clamp(56px,8vw,90px);flex-shrink:0;"><div style="width:100%;height:100%;border-radius:50%;background:#6c3cff;color:white;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,4vw,44px);overflow:hidden;">${userData?.profile_pic ? `<img src="${userData.profile_pic}" alt="Profile" style="width:100%;height:100%;object-fit:cover;">` : '👤'}</div><button onclick="document.getElementById('profilePicInput').click()" title="Change photo" style="position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;border-radius:50%;border:1.5px solid #fff;background:#fff;cursor:pointer;font-size:10px;padding:0;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.25);">📷</button><input type="file" id="profilePicInput" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="uploadProfilePic(this)"></div><div><h2 style="font-size:clamp(18px,2.2vw,28px);">${userData?.name || 'User'}</h2><p style="color:#999;font-size:clamp(12px,1vw,16px);">${userData?.email || userData?.phone || 'Logged In'}</p><button onclick="logoutUser()" style="margin-top:8px;padding:6px 20px;background:#ff4757;color:white;border:0;border-radius:20px;cursor:pointer;font-size:12px;font-weight:bold;">Logout</button></div></div></div>
+        <div class="card"><h3>📋 Account Details</h3><div style="display:grid;gap:8px;margin-top:12px;"><div style="display:flex;justify-content:space-between;padding:clamp(10px,1.2vh,16px);background:#f7f7f8;border-radius:10px;flex-wrap:wrap;gap:6px;"><span>👤 Name</span><span style="color:#999;">${userData?.name || '-'}</span></div><div style="display:flex;justify-content:space-between;padding:clamp(10px,1.2vh,16px);background:#f7f7f8;border-radius:10px;flex-wrap:wrap;gap:6px;"><span>📧 Email</span><span style="color:#999;">${userData?.email || '-'}</span></div><div style="display:flex;justify-content:space-between;padding:clamp(10px,1.2vh,16px);background:#f7f7f8;border-radius:10px;flex-wrap:wrap;gap:6px;"><span>📱 Phone</span><span style="color:#999;">${userData?.phone || '-'}</span></div></div></div><div class="card"><h3>💰 My Wallet</h3><div style="display:grid;grid-template-columns:1fr auto 78px;align-items:center;gap:8px;padding:10px 12px;background:#f0ecff;border-radius:12px;margin-top:12px;box-sizing:border-box;"><span style="font-size:14px;min-width:0;">Available Balance</span><b id="walletBalanceText" style="font-size:16px;color:#6c3cff;text-align:right;white-space:nowrap;">${balTxt}</b><button onclick="openWithdrawRequest()" style="width:78px;padding:6px 0;background:#fff;color:#6c3cff;border:2px solid #6c3cff;border-radius:10px;font-weight:700;font-size:11px;cursor:pointer;text-align:center;box-sizing:border-box;">Withdrawal</button></div><div style="display:grid;grid-template-columns:1fr auto 78px;align-items:center;gap:8px;padding:10px 12px;background:#e9f8ef;border-radius:12px;margin-top:10px;box-sizing:border-box;"><span style="font-size:14px;min-width:0;">💸 My Earning</span><b id="walletEarningText" style="font-size:16px;color:#1a9b4b;text-align:right;white-space:nowrap;">${earnTxt}</b><button onclick="openEarningHistory()" style="width:78px;padding:6px 0;background:#fff;color:#1a9b4b;border:2px solid #1a9b4b;border-radius:10px;font-weight:700;font-size:11px;cursor:pointer;text-align:center;box-sizing:border-box;">History</button></div><div style="display:grid;grid-template-columns:1fr auto 78px;align-items:center;gap:8px;padding:10px 12px;background:#fff4ec;border-radius:12px;margin-top:10px;box-sizing:border-box;"><span style="font-size:14px;min-width:0;">🏧 My Withdrawal</span><b id="walletWithdrawalText" style="font-size:16px;color:#d35400;text-align:right;white-space:nowrap;">${wdTxt}</b><button onclick="openWithdrawalHistory()" style="width:78px;padding:6px 0;background:#fff;color:#d35400;border:2px solid #d35400;border-radius:10px;font-weight:700;font-size:11px;cursor:pointer;text-align:center;box-sizing:border-box;">History</button></div><div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;"><input id="walletAmountInput" type="number" min="1" step="1" placeholder="Enter amount" style="width:100%;padding:12px;border:2px solid #e4ddff;border-radius:12px;font-size:15px;outline:none;box-sizing:border-box;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;"><button id="walletAddBtn" onclick="addWalletAmount()" style="width:100%;padding:12px 8px;background:#6c3cff;color:#fff;border:0;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;">➕ Add Amount</button><button onclick="openWalletHistory()" style="width:100%;padding:12px 8px;background:#fff;color:#6c3cff;border:2px solid #6c3cff;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;">🧾 Wallet History</button></div></div><p style="font-size:12px;color:#999;margin-top:8px;">The payment gateway (UPI, Card, Net Banking) works only here under Add Amount. Order payments are deducted from this balance.</p></div><div class=\"card\"><h3>🛍️ Sell Your Product</h3><p style=\"font-size:13px;color:#777;margin:8px 0 12px;\"></p><button onclick=\"openSellModal()\" style=\"width:100%;padding:12px 16px;background:#6c3cff;color:#fff;border:0;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;margin-bottom:10px;\">➕ Add Product</button><div style=\"display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;\"><button data-sellkey=\"req\" onclick=\"openMyRequests()\" style=\"width:100%;padding:12px 8px;background:#fff;color:#6c3cff;border:2px solid #6c3cff;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;\">📋 My Requests</button><button data-sellkey=\"stats\" onclick=\"openMyProductStats()\" style=\"width:100%;padding:12px 8px;background:#fff;color:#6c3cff;border:2px solid #6c3cff;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;\">📊 Product Stats</button></div><div id=\"sellInlineBox\" style=\"display:none;margin-top:14px;\"></div></div>` : `
         <div class="card"><div style="text-align:center;padding:30px 10px;"><span style="font-size:60px;">🔐</span><p style="font-size:20px;margin-top:14px;">Please login to view your account</p><button onclick="openLoginModal()" style="margin-top:16px;padding:12px 30px;background:#6c3cff;color:white;border:0;border-radius:25px;cursor:pointer;">Login / Sign Up</button></div></div>`}</div>`;
       if (isLoggedIn) refreshWalletCard();
     }
@@ -4917,12 +5257,17 @@
       const daily = (dailyId !== null && dailyId !== undefined) ? productDB.find(p => String(p.id) === String(dailyId)) : null;
       const chip = (s, label) => `<button class="deal-chip ${section === s ? 'active' : ''}" onclick="setDealsSection('${s}')">${label}</button>`;
 
-      const dailyHtml = daily ? `<div class="card" style="border:2px solid #6c3cff;margin-bottom:16px;"><h3>⭐ Deal of the Day</h3><div style="display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap;"><img src="${daily.image}" alt="${daily.name}" style="width:110px;height:110px;object-fit:contain;border-radius:12px;background:#f0ecff;" onerror="this.style.display='none'"><div style="flex:1;min-width:150px;"><h4>${daily.name}</h4><p style="margin:6px 0;"><b style="color:#6c3cff;font-size:18px;">${symbol}${convertPrice(daily.price, currency)}</b> <s style="color:#999;">${symbol}${convertPrice(oldOf(daily), currency)}</s></p><button onclick="openDetail(${daily.id})" style="padding:8px 18px;background:#6c3cff;color:white;border:0;border-radius:15px;cursor:pointer;">View Deal</button></div></div></div>` : '';
+      const dailyRealPrice = daily ? Number(daily.price) || 0 : 0;
+      const dailyOfferPrice = Math.round(dailyRealPrice * 0.5);
+      const dailyHtml = daily ? `<div class="card" style="border:2px solid #6c3cff;margin-bottom:16px;"><h3>⭐ Deal of the Day</h3><div style="display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap;"><div style="position:relative;width:110px;height:110px;border-radius:12px;background:#f0ecff;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;"><span style="position:absolute;top:6px;left:6px;background:#e8fff1;color:#098443;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;z-index:2;">50% OFF</span>${daily.image ? `<img src="${daily.image}" alt="${daily.name}" style="width:100%;height:100%;object-fit:contain;" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none;font-size:36px;">${daily.emoji||'📦'}</span>` : `<span style="font-size:36px;">${daily.emoji||'📦'}</span>`}</div><div style="flex:1;min-width:150px;"><h4>${daily.name}</h4><p style="margin:6px 0;"><b style="color:#6c3cff;font-size:18px;">${symbol}${convertPrice(dailyOfferPrice, currency)}</b> <s style="color:#999;font-size:13px;">${symbol}${convertPrice(dailyRealPrice, currency)}</s></p><button onclick="openDetail(${daily.id})" style="padding:8px 18px;background:#6c3cff;color:white;border:0;border-radius:15px;cursor:pointer;font-weight:700;">View Deal</button></div></div></div>` : '';
 
       const gridHtml = items.length ? items.map(p => {
-        const convertedPrice = convertPrice(p.price, currency);
-        const convertedOldPrice = convertPrice(oldOf(p), currency);
-        return `<div onclick="openDetail(${p.id})" style="background:#f0ecff;padding:16px;border-radius:12px;text-align:center;cursor:pointer;"><span style="font-size:30px;">${p.emoji||'📦'}</span><h4 style="margin-top:8px;">${p.name}</h4><p style="color:#6c3cff;font-weight:bold;">Save ${symbol}${(convertedOldPrice - convertedPrice).toFixed(2)}</p><button style="padding:6px 14px;background:#6c3cff;color:white;border:0;border-radius:15px;cursor:pointer;">View</button></div>`;
+        const realPrice = Number(p.price) || 0;
+        const offerPrice = Math.round(realPrice * 0.5);
+        const convertedOffer = convertPrice(offerPrice, currency);
+        const convertedReal = convertPrice(realPrice, currency);
+        const saveAmt = Math.max(0, Number(convertedReal) - Number(convertedOffer));
+        return `<div class="deal-item" onclick="openDetail(${p.id})" style="background:#f0ecff;padding:12px;border-radius:14px;text-align:center;cursor:pointer;position:relative;overflow:hidden;"><div style="position:relative;width:100%;aspect-ratio:1/1;border-radius:10px;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:8px;"><span style="position:absolute;top:6px;left:6px;background:#e8fff1;color:#098443;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;z-index:2;">50% OFF</span>${p.image ? `<img src="${p.image}" alt="${p.name}" style="width:100%;height:100%;object-fit:contain;" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><span style="display:none;font-size:34px;">${p.emoji||'📦'}</span>` : `<span style="font-size:34px;">${p.emoji||'📦'}</span>`}</div><h4 style="font-size:14px;margin:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</h4><p style="margin:4px 0;"><b style="color:#6c3cff;font-size:16px;">${symbol}${convertedOffer}</b> <s style="color:#888;font-size:12px;">${symbol}${convertedReal}</s></p><p style="color:#098443;font-size:11px;font-weight:700;margin-bottom:8px;">Save ${symbol}${saveAmt.toFixed(2)}</p><button style="width:100%;padding:7px 14px;background:#6c3cff;color:white;border:0;border-radius:15px;cursor:pointer;font-weight:700;">View</button></div>`;
       }).join('') : '<p style="color:#999;">No deals available</p>';
 
       document.getElementById('pageContent').innerHTML =
