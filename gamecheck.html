@@ -4,6 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Can I Run This Game? — PC System Requirements & FPS Checker</title>
+  <script>
+    (function () {
+      try {
+        var t = new URLSearchParams(location.search).get("theme");
+        var isDark = t ? (t !== "light") : (localStorage.getItem("novora_theme") !== "light");
+        if (isDark) document.documentElement.classList.add("dark-theme");
+      } catch (e) {
+        document.documentElement.classList.add("dark-theme");
+      }
+    })();
+  </script>
   <style>
     :root {
       --bg: #f5f5f7;
@@ -31,6 +42,27 @@
       color-scheme: light;
     }
 
+    html.dark-theme {
+      --bg: #0e0e16;
+      --surface: #171724;
+      --surface-2: #1c1c2e;
+      --border: #2a2a3e;
+      --border-2: #32324c;
+      --text: #f1f1f7;
+      --muted: #b4b8ce;
+      --dim: #8b90ad;
+      --accent: #7c52ff;
+      --accent-dark: #c9b8ff;
+      --accent-soft: #231d40;
+      --accent-line: #3c316e;
+      --accent-ink: #ffffff;
+      --cyan: #a88cff;
+      --amber: #f5a623;
+      --green: #4ade80;
+      --red: #ff6b7a;
+      color-scheme: dark;
+    }
+
     * { box-sizing: border-box; font-family: var(--font); }
     html { scroll-behavior: smooth; }
     body {
@@ -51,6 +83,9 @@
       position: relative; padding: 30px 0 60px;
       background: linear-gradient(135deg, var(--accent-soft) 0%, #ffffff 100%);
       border-bottom: 1px solid var(--accent-line);
+    }
+    html.dark-theme .page-hero.sunset {
+      background: linear-gradient(135deg, #231d40 0%, #12121e 100%);
     }
     .kicker { font-size: .75rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; display: block; }
     .page-hero h1 { font-size: clamp(1.4rem, 4vw, 2.2rem); margin: 6px 0 10px; color: var(--text); }
@@ -74,6 +109,7 @@
       border: 2px solid var(--border); border-radius: 14px; padding: 12px 14px;
       color: var(--text); font: inherit; transition: border-color .15s, background .15s;
     }
+    html.dark-theme .tg { background: #1e1e30; border-color: var(--border-2); }
     .tg:hover { border-color: var(--accent-line); background: var(--accent-soft); }
     .tg strong { display: block; font-size: .92rem; font-weight: 700; line-height: 1.25; }
     .tg small { display: block; margin-top: 4px; color: var(--dim); font-size: .75rem; line-height: 1.3; }
@@ -93,6 +129,14 @@
       border: 2px solid var(--border-2); border-radius: 12px; padding: 10px 38px 10px 14px;
       font-size: .94rem; font-weight: 500; outline: none; cursor: pointer;
     }
+    html.dark-theme .ck-sel {
+      background-color: #1e1e30;
+      color: var(--text);
+    }
+    html.dark-theme .ck-sel option {
+      background: #1e1e30;
+      color: #f1f1f7;
+    }
     .ck-sel:hover { border-color: var(--accent-line); }
     .ck-sel:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108, 60, 255, .14); }
     .ck-hint { margin-top: 8px; font-size: .78rem; line-height: 1.4; color: var(--dim); }
@@ -102,13 +146,16 @@
     .ram-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 2px; }
     .ram-head .ck-label { margin: 0; }
     .ram-val { display: flex; align-items: baseline; gap: 5px; padding: 3px 12px; border: 2px solid var(--border-2); border-radius: 999px; background: #fafafc; }
+    html.dark-theme .ram-val { background: #1e1e30; }
     .ram-val.bad { border-color: var(--red); }
     .ram-val input { width: 3.6ch; padding: 0; border: 0; background: none; outline: none; text-align: right; color: var(--text); font-size: 1rem; font-weight: 800; line-height: 1.5; }
     .ram-val span { font-size: .8rem; font-weight: 600; color: var(--muted); }
     .ram-range { --p: 33.3%; -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 30px; margin: 4px 0 0; background: transparent; cursor: pointer; }
     .ram-range::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--cyan)) no-repeat 0 0 / var(--p) 100%, #e8e8eb; }
+    html.dark-theme .ram-range::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--accent), var(--cyan)) no-repeat 0 0 / var(--p) 100%, #2a2a3e; }
     .ram-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -7px; border-radius: 50%; background: #fff; border: 5px solid var(--accent); box-shadow: 0 0 0 5px rgba(108, 60, 255, .12), 0 2px 8px rgba(0, 0, 0, .2); }
     .ram-range::-moz-range-track { height: 8px; border-radius: 99px; background: #e8e8eb; }
+    html.dark-theme .ram-range::-moz-range-track { background: #2a2a3e; }
     .ram-range::-moz-range-progress { height: 8px; border-radius: 99px; background: var(--accent); }
     .ram-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 5px solid var(--accent); }
     .ram-scale { position: relative; height: 18px; margin-top: 2px; font-size: .72rem; font-weight: 600; color: var(--dim); }
@@ -125,17 +172,22 @@
       border: 2px solid var(--border-2); border-radius: 12px; padding: 10px 38px 10px 14px;
       font-size: .94rem; font-weight: 500; outline: none; cursor: pointer; text-overflow: ellipsis;
     }
+    html.dark-theme .pick-input { background-color: #1e1e30; }
     .pick-input:hover { border-color: var(--accent-line); }
     .pick.open .pick-input { cursor: text; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108, 60, 255, .14); background-color: #fff; }
+    html.dark-theme .pick.open .pick-input { background-color: #24243b; }
     .pick-list {
       position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); max-height: 320px; overflow-y: auto;
       padding: 6px; background: #fff; border: 1px solid var(--border); border-radius: 14px;
       box-shadow: 0 14px 34px -8px rgba(0, 0, 0, .18);
     }
+    html.dark-theme .pick-list { background: #1c1c2e; border-color: var(--border-2); box-shadow: 0 14px 34px -8px rgba(0, 0, 0, .55); }
     .pick-group { position: sticky; top: -6px; z-index: 1; margin: 0 -6px; padding: 9px 14px 6px; background: #fff; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+    html.dark-theme .pick-group { background: #1c1c2e; color: var(--cyan); }
     .pick-opt { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 10px; font-size: .9rem; color: var(--text); cursor: pointer; }
     .pick-opt.active { background: var(--accent-soft); }
     .pick-opt[aria-selected="true"] { color: var(--accent); font-weight: 700; }
+    html.dark-theme .pick-opt[aria-selected="true"] { color: var(--cyan); }
     .pick-opt[aria-selected="true"]::after { content: "✓"; margin-left: auto; font-size: .85rem; }
     .pick-empty { padding: 14px 10px; font-size: .86rem; color: var(--muted); }
 
@@ -167,6 +219,9 @@
       background: #e8f6ee; border: 1px solid #bfe5cc;
       color: var(--green); font-size: .8rem; font-weight: 700;
     }
+    html.dark-theme .fps-badge {
+      background: #102b1c; border-color: #1f5c3a; color: #4ade80;
+    }
 
     .parts { margin-top: 22px; display: grid; gap: 15px; }
     .part-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
@@ -174,6 +229,7 @@
     .part-head span { font-size: .72rem; font-weight: 700; text-transform: uppercase; }
     .part-name { color: var(--dim); font-size: .82rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .meter { position: relative; height: 8px; margin-top: 8px; background: #f0f0f4; border: 1px solid var(--border); border-radius: 99px; }
+    html.dark-theme .meter { background: #1e1e30; border-color: var(--border-2); }
     .meter > i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 99px; transition: width .6s ease, background .3s; }
     .meter > i.ok { background: linear-gradient(90deg, #1b8c4a, #3fbf72); }
     .meter > i.warn { background: linear-gradient(90deg, #d98200, #f5a623); }
@@ -186,9 +242,12 @@
 
     .vram-box { background: #fff7e6; border: 1px solid #ffe0a3; border-radius: 12px; padding: 11px 14px; margin-top: 16px; font-size: .84rem; color: #7a5200; }
     .vram-box strong { color: #b36b00; }
+    html.dark-theme .vram-box { background: #2d220c; border-color: #6b4e16; color: #fde68a; }
+    html.dark-theme .vram-box strong { color: #fbbf24; }
 
     .tech-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
     .tech-pill { font-size: .72rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 999px; padding: 4px 10px; }
+    html.dark-theme .tech-pill { color: var(--cyan); }
 
     /* Baseline Section */
     .ref { margin-top: 40px; }
@@ -483,6 +542,23 @@
   <script>
     (function () {
       var $ = function (id) { return document.getElementById(id); };
+
+      // Live Dark/Light Theme Sync with main website (NOVORA)
+      function syncTheme(mode) {
+        var isDark;
+        if (mode === "light" || mode === "dark") {
+          isDark = mode === "dark";
+        } else {
+          try { isDark = localStorage.getItem("novora_theme") !== "light"; } catch (e) { isDark = true; }
+        }
+        document.documentElement.classList.toggle("dark-theme", isDark);
+      }
+      window.addEventListener("storage", function (e) {
+        if (e.key === "novora_theme") syncTheme(e.newValue);
+      });
+      window.addEventListener("message", function (e) {
+        if (e && e.data && e.data.type === "novora_theme") syncTheme(e.data.theme);
+      });
 
       // Game ka naam URL se aata hai (?game=Name)
       try {
