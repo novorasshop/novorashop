@@ -916,9 +916,17 @@
     body.dark-theme #ageGateOverlay h2{color:#f5f5fc!important}
     body.dark-theme #ageGateOverlay p{color:#b4b8ce!important}
     body.dark-theme #ageGateOverlay button[onclick="ageGateNo()"]{background:#1e1e30!important;color:#f1f1f7!important;border-color:#32324c!important}
+    html.dark-init,html.dark-init body{background:#0e0e16!important;color:#f1f1f7!important}
+    body.dark-theme #searchHistoryContainer{background:#171724!important;border-color:#2a2a3e!important}
+    body.dark-theme #searchHistoryContainer .history-header span{color:#e2e4f0!important}
+    body.dark-theme #searchHistoryContainer .history-header button{color:#b4b8ce!important}
+    body.dark-theme #searchHistoryContainer .history-header button:hover{color:#ff6b7a!important}
+    body.dark-theme #searchHistoryList .history-item{background:#231d40!important;color:#c9b8ff!important;border-color:#443980!important}
+    body.dark-theme #searchHistoryList .history-item:hover{background:#6c3cff!important;color:#fff!important;border-color:#6c3cff!important}
   </style>
+  <script>try{if(localStorage.getItem('novora_theme')!=='light'){document.documentElement.classList.add('dark-init');}}catch(e){document.documentElement.classList.add('dark-init');}</script>
 </head>
-<body>
+<body class="dark-theme">
   <div class="topbar">⚡ <b>NEW USER OFFER</b> — Get extra ₹100 OFF on your first order</div>
 
   <div class="side-menu-overlay" id="sideMenuOverlay" onclick="closeMenu()"></div>
@@ -1358,6 +1366,7 @@
     // Dark Theme Toggle & Persistence
     function applyDarkTheme(isDark) {
       document.body.classList.toggle('dark-theme', !!isDark);
+      document.documentElement.classList.toggle('dark-init', !!isDark);
       const t = document.getElementById('darkThemeToggle');
       if (t) t.setAttribute('aria-checked', isDark ? 'true' : 'false');
     }
