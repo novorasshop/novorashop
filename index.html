@@ -925,8 +925,15 @@
     body.dark-theme #searchHistoryList .history-item:hover{background:#6c3cff!important;color:#fff!important;border-color:#6c3cff!important}
     /* WhatsApp Customer Reviews */
     .wa-reviews{margin:clamp(16px,2.2vw,26px) 0 0;background:#fff;border:1px solid #ececf2;border-radius:clamp(14px,2vw,20px);padding:clamp(14px,2vw,20px);display:none}
-    .wa-reviews-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    .wa-reviews-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+    .wa-reviews-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .wa-reviews-head h2{font-size:clamp(15px,2vw,20px);font-weight:800;margin:0;color:#171722}
+    .wa-rating-inline{display:inline-flex;align-items:center;gap:5px;font-size:clamp(12px,1.5vw,14px);line-height:1}
+    .wa-rating-stars{color:#fbbf24;letter-spacing:1px;font-size:clamp(13px,1.7vw,15px)}
+    .wa-rating-score{font-weight:800;color:#171722}
+    .wa-rating-num{font-weight:600;color:#777}
+    body.dark-theme .wa-rating-score{color:#f5f5fc!important}
+    body.dark-theme .wa-rating-num{color:#a8adc4!important}
     .wa-reviews-head span{font-size:12px;font-weight:700;color:#098443;background:#e8fff1;border:1px solid #bdeccf;padding:3px 10px;border-radius:999px;white-space:nowrap}
     .wa-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#c9b8ff transparent}
     .wa-track::-webkit-scrollbar{height:6px}
@@ -3883,7 +3890,10 @@
           </section>
           <section id="waReviewsSection" class="wa-reviews">
             <div class="wa-reviews-head">
-              <h2>💬 Customer Reviews</h2>
+              <div class="wa-reviews-title">
+                <h2>Customer Reviews</h2>
+                <span class="wa-rating-inline" aria-label="4.9 out of 5 stars"><span class="wa-rating-stars">★★★★★</span><b class="wa-rating-score">4.9</b><span class="wa-rating-num" id="waReviewsParen">(0)</span></span>
+              </div>
               <span id="waReviewsCount">✓ Verified</span>
             </div>
             <div class="wa-track" id="waReviewsTrack"></div>
@@ -5873,6 +5883,8 @@
       if (isGames) { sec.style.display = 'none'; return; }
       sec.style.display = 'block';
       if (cnt) cnt.textContent = '✓ ' + waReviewUrls.length + ' Verified';
+      const paren = document.getElementById('waReviewsParen');
+      if (paren) paren.textContent = '(' + waReviewUrls.length + ')';
       track.innerHTML = waReviewUrls.map((url, idx) =>
         `<div class="wa-card" onclick="waOpenLightbox(${idx})"><img src="${url}" alt="Customer review ${idx + 1}" loading="lazy"></div>`
       ).join('');
