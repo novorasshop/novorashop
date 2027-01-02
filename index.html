@@ -923,6 +923,35 @@
     body.dark-theme #searchHistoryContainer .history-header button:hover{color:#ff6b7a!important}
     body.dark-theme #searchHistoryList .history-item{background:#231d40!important;color:#c9b8ff!important;border-color:#443980!important}
     body.dark-theme #searchHistoryList .history-item:hover{background:#6c3cff!important;color:#fff!important;border-color:#6c3cff!important}
+    /* WhatsApp Customer Reviews */
+    .wa-reviews{margin:clamp(16px,2.2vw,26px) 0 0;background:#fff;border:1px solid #ececf2;border-radius:clamp(14px,2vw,20px);padding:clamp(14px,2vw,20px);display:none}
+    .wa-reviews-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    .wa-reviews-head h2{font-size:clamp(15px,2vw,20px);font-weight:800;margin:0;color:#171722}
+    .wa-reviews-head span{font-size:12px;font-weight:700;color:#098443;background:#e8fff1;border:1px solid #bdeccf;padding:3px 10px;border-radius:999px;white-space:nowrap}
+    .wa-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#c9b8ff transparent}
+    .wa-track::-webkit-scrollbar{height:6px}
+    .wa-track::-webkit-scrollbar-thumb{background:#c9b8ff;border-radius:99px}
+    .wa-card{flex:0 0 44%;max-width:210px;scroll-snap-align:start;border-radius:12px;overflow:hidden;border:1px solid #e6e6ee;background:#f7f7fb;cursor:zoom-in;transition:transform .18s ease,border-color .18s ease;aspect-ratio:9/16;position:relative}
+    @media (min-width:700px){.wa-card{flex:0 0 185px}}
+    .wa-card:hover{transform:translateY(-2px);border-color:#6c3cff}
+    .wa-card img{width:100%;height:100%;object-fit:cover;display:block}
+    body.dark-theme .wa-reviews{background:#171724!important;border-color:#2a2a3e!important}
+    body.dark-theme .wa-reviews-head h2{color:#f5f5fc!important}
+    body.dark-theme .wa-reviews-head span{background:#102b1c!important;color:#4ade80!important;border-color:#1f5c3a!important}
+    body.dark-theme .wa-card{background:#12121d!important;border-color:#2e2e46!important}
+    body.dark-theme .wa-card:hover{border-color:#7c52ff!important}
+    body.dark-theme .wa-track{scrollbar-color:#443980 transparent}
+    body.dark-theme .wa-track::-webkit-scrollbar-thumb{background:#443980}
+    /* Fullscreen Lightbox */
+    #waLightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:100000;display:none;align-items:center;justify-content:center;padding:16px}
+    #waLightbox.open{display:flex}
+    #waLightbox img{max-width:92vw;max-height:86vh;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.55);background:#111}
+    .wa-lb-btn{position:fixed;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28);width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer;display:grid;place-items:center;z-index:100001}
+    .wa-lb-btn:hover{background:rgba(108,60,255,.85)}
+    .wa-lb-close{top:16px;right:16px;font-size:18px}
+    .wa-lb-prev{left:12px;top:50%;transform:translateY(-50%)}
+    .wa-lb-next{right:12px;top:50%;transform:translateY(-50%)}
+    .wa-lb-count{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;z-index:100001}
   </style>
   <script>try{if(localStorage.getItem('novora_theme')!=='light'){document.documentElement.classList.add('dark-init');}}catch(e){document.documentElement.classList.add('dark-init');}</script>
 </head>
@@ -3852,6 +3881,13 @@
           <section id="bottomHeroBanner" class="hero hero-banner" style="padding:0;min-height:0;background:transparent;display:${siteDenied ? 'none' : 'block'};line-height:0;margin:clamp(14px,2vw,24px) 0 0">
             <img src="images/hero-banner.jpg" alt="NOVORA — Confidence, Delivered Discreetly" style="width:100%;height:auto;display:block;border-radius:inherit">
           </section>
+          <section id="waReviewsSection" class="wa-reviews">
+            <div class="wa-reviews-head">
+              <h2>💬 Customer Reviews</h2>
+              <span id="waReviewsCount">✓ Verified</span>
+            </div>
+            <div class="wa-track" id="waReviewsTrack"></div>
+          </section>
           <section class="why">
             <div class="why-box"><span>🚚</span><b>Fast Delivery</b></div>
             <div class="why-box"><span>🔒</span><b>Secure Payment</b></div>
@@ -3861,6 +3897,7 @@
         </main>
         ${footerHTML()}
       `;
+      if (typeof loadWhatsAppReviews === 'function') loadWhatsAppReviews();
       document.getElementById('searchArea').classList.remove('hidden');
       document.getElementById('categoriesWrapper').classList.remove('hidden');
       if (productDB.length) renderProducts(getHomeProducts());
@@ -4187,6 +4224,11 @@
     function updateBottomBannerVisibility(hide) {
       const b = document.getElementById('bottomHeroBanner');
       if (b) b.style.display = (hide || siteDenied) ? 'none' : 'block';
+      const w = document.getElementById('waReviewsSection');
+      if (w) {
+        if (hide || siteDenied) w.style.display = 'none';
+        else if (waReviewUrls.length) w.style.display = 'block';
+      }
     }
 
     function selectCategory(cat) {
@@ -5802,6 +5844,102 @@
         cats.scrollBy({ left: e.deltaY, behavior: 'auto' });
       }, { passive: false });
     })();
+  </script>
+
+  <div id="waLightbox" onclick="if(event.target===this)waCloseLightbox()">
+    <button class="wa-lb-btn wa-lb-close" type="button" onclick="waCloseLightbox()" aria-label="Close">✕</button>
+    <button class="wa-lb-btn wa-lb-prev" type="button" onclick="waStepLightbox(-1)" aria-label="Previous">‹</button>
+    <img id="waLightboxImg" src="" alt="WhatsApp customer review">
+    <button class="wa-lb-btn wa-lb-next" type="button" onclick="waStepLightbox(1)" aria-label="Next">›</button>
+    <div class="wa-lb-count" id="waLightboxCount"></div>
+  </div>
+  <script>
+    // Auto-loads images/whatsapp/1.jpg, 2.jpg, 3.jpg... and stops automatically at first missing number
+    let waReviewUrls = [];
+    let waScanDone = false;
+    let waScanning = false;
+    let waLbIndex = 0;
+
+    function waRenderReviews() {
+      const sec = document.getElementById('waReviewsSection');
+      const track = document.getElementById('waReviewsTrack');
+      const cnt = document.getElementById('waReviewsCount');
+      if (!sec || !track) return;
+      if (!waReviewUrls.length || (typeof siteDenied !== 'undefined' && siteDenied)) {
+        sec.style.display = 'none';
+        return;
+      }
+      const isGames = (typeof toyFilter !== 'undefined' && toyFilter && toyFilter.cat === 'Games' && document.getElementById('toyFilterBar'));
+      if (isGames) { sec.style.display = 'none'; return; }
+      sec.style.display = 'block';
+      if (cnt) cnt.textContent = '✓ ' + waReviewUrls.length + ' Verified';
+      track.innerHTML = waReviewUrls.map((url, idx) =>
+        `<div class="wa-card" onclick="waOpenLightbox(${idx})"><img src="${url}" alt="Customer review ${idx + 1}" loading="lazy"></div>`
+      ).join('');
+    }
+
+    function loadWhatsAppReviews() {
+      if (waReviewUrls.length) { waRenderReviews(); }
+      if (waScanDone || waScanning) return;
+      waScanning = true;
+      const found = [];
+      let n = 1;
+      const maxCheck = 150; // auto-supports up to 150 numbered screenshots
+      function probeNext() {
+        if (n > maxCheck) {
+          waScanning = false;
+          waScanDone = true;
+          return;
+        }
+        const url = 'images/whatsapp/' + n + '.jpg';
+        const img = new Image();
+        img.onload = function () {
+          found.push(url);
+          waReviewUrls = found.slice();
+          waRenderReviews();
+          n++;
+          probeNext();
+        };
+        img.onerror = function () {
+          waScanning = false;
+          waScanDone = true;
+        };
+        img.src = url;
+      }
+      probeNext();
+    }
+
+    function waOpenLightbox(idx) {
+      if (!waReviewUrls.length) return;
+      waLbIndex = (idx + waReviewUrls.length) % waReviewUrls.length;
+      const lb = document.getElementById('waLightbox');
+      const img = document.getElementById('waLightboxImg');
+      const cnt = document.getElementById('waLightboxCount');
+      if (!lb || !img) return;
+      img.src = waReviewUrls[waLbIndex];
+      if (cnt) cnt.textContent = (waLbIndex + 1) + ' / ' + waReviewUrls.length;
+      lb.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function waStepLightbox(dir) {
+      if (!waReviewUrls.length) return;
+      waOpenLightbox(waLbIndex + dir);
+    }
+
+    function waCloseLightbox() {
+      const lb = document.getElementById('waLightbox');
+      if (lb) lb.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', function (e) {
+      const lb = document.getElementById('waLightbox');
+      if (!lb || !lb.classList.contains('open')) return;
+      if (e.key === 'Escape') waCloseLightbox();
+      else if (e.key === 'ArrowRight') waStepLightbox(1);
+      else if (e.key === 'ArrowLeft') waStepLightbox(-1);
+    });
   </script>
 </body>
 </html>
